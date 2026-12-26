@@ -1,0 +1,56 @@
+# Dependencies & local build artifacts
+node_modules
+dist
+dev-dist
+.vite
+.cache
+
+# Version control & platform state
+.git
+.vercel
+.netlify
+.railway
+
+# Environment variables & secrets (configure in Vercel Dashboard)
+.env
+.env.*
+*.env
+!.env.example
+.envrc
+*.local
+.npmrc
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+*.secret
+secrets.*
+auth.json
+service-account*.json
+*[Pp]ostman*.json
+
+# Local DBs, backups & logs
+*.sqlite*
+*.db*
+*.sql
+*.dump
+*.bak
+*.backup
+*.log
+logs
+
+# Editors, OS & AI tooling
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+AGENTS.md
+CLAUDE.md
+.claude
+.agents
+.gemini
+.cursor
