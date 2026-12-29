@@ -8,7 +8,10 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
+  LogOut,
 } from 'lucide-react'
+import { useAuth } from '../../../features/auth/presentation/context/AuthContext'
+import { Avatar } from '../atoms/Avatar'
 import { SidebarNavItem } from '../molecules/SidebarNavItem'
 import { BetaBadgeEasterEgg } from '../molecules/BetaBadgeEasterEgg'
 
@@ -38,6 +41,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
   className = '',
 }) => {
   const [internalActiveNav, setInternalActiveNav] = useState('resumen')
+  const { user, logout } = useAuth()
+  const displayName =
+    user?.firstName && user?.lastName
+      ? `${user.firstName} ${user.lastName}`
+      : user?.name || 'Carlos Mendoza'
+  const avatarInitials =
+    user?.firstName && user?.lastName
+      ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
+      : user?.name
+      ? user.name.slice(0, 2).toUpperCase()
+      : 'CM'
   const [internalCollapsed, setInternalCollapsed] = useState(() => {
     try {
       return localStorage.getItem('lm_sidebar_collapsed') === 'true'
@@ -151,6 +165,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )
           })}
         </nav>
+
+        {/* Usuario en móvil (dentro del menú hamburguesa) */}
+        <div className="md:hidden mt-3 pt-3 border-t border-[#1E2E42] flex items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Avatar initials={avatarInitials} />
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-white truncate">{displayName}</p>
+              <span className="text-[10px] text-gray-400 font-mono truncate block">
+                @{user?.name || 'director'}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (onClose) onClose()
+              logout()
+            }}
+            className="text-rose-400 hover:text-rose-300 p-2 rounded-lg hover:bg-rose-500/10 transition-colors shrink-0 cursor-pointer"
+            title="Cerrar Sesión"
+            aria-label="Cerrar Sesión"
+          >
+            <LogOut size={16} />
+          </button>
+        </div>
 
         <BetaBadgeEasterEgg isCollapsed={isCollapsed} />
       </aside>

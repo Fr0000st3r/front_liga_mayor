@@ -48,7 +48,7 @@ export const TournamentSelect: React.FC<TournamentSelectProps> = ({
         ) : (
           <>
             <Trophy size={15} className="shrink-0 stroke-[2.5]" />
-            <span className="truncate max-w-[125px] sm:max-w-[145px]">
+            <span className="truncate max-w-[96px] sm:max-w-[145px]">
               {selectedTournament
                 ? selectedTournament.name
                 : tournaments.length > 0

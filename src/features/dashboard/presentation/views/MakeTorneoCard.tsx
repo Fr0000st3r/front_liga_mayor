@@ -139,7 +139,7 @@ export const MakeTorneoCard: React.FC<MakeTorneoCardProps> = ({
           </h2>
 
           <p className="text-gray-400 text-xs leading-relaxed max-w-2xl">
-            Configura y activa tu primera competencia para habilitar el calendario de jornadas, tabla de posiciones y control de partidos.
+            Configura y activa tu primera competencia para habilitar el calendario de fechas, tabla de posiciones y control de partidos.
           </p>
         </div>
 
@@ -206,7 +206,7 @@ export const MakeTorneoCard: React.FC<MakeTorneoCardProps> = ({
 
             <h3 className="text-sm font-bold text-white mt-2.5 uppercase">Todos contra Todos (Liga Regular)</h3>
             <p className="text-xs text-gray-400 mt-1 leading-relaxed">
-              Algoritmo Berger activo. Genera fixture balanceado de jornadas por fecha con tabla de posiciones y liguilla opcional.
+              Algoritmo Berger activo. Genera fixture balanceado de fechas por fecha con tabla de posiciones y liguilla opcional.
             </p>
 
             <div className="mt-2.5 flex items-center gap-1.5 text-[11px] font-mono text-[#c7ff00]">

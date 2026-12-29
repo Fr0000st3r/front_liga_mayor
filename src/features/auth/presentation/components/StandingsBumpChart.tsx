@@ -16,7 +16,7 @@ interface TeamVariantData {
 
 interface TeamSeries extends TeamMeta, TeamVariantData {}
 
-const ROUNDS = ['Jornada 1', 'Jornada 2', 'Jornada 3', 'Jornada 4']
+const ROUNDS = ['Fecha 1', 'Fecha 2', 'Fecha 3', 'Fecha 4']
 
 const TEAM_META: TeamMeta[] = [
   { id: 'niu', code: 'NIU', name: 'Niupi FC', color: '#00E599' },
@@ -70,7 +70,7 @@ function getTeamsForVariant(variantIdx: number): TeamSeries[] {
   }))
 }
 
-// SVG chart geometry (paired with w-[172px] standings column; side padding fits "Jornada #" labels)
+// SVG chart geometry (paired with w-[172px] standings column; side padding fits "Fecha #" labels)
 const SVG_W = 274
 const SVG_H = 195
 const PAD_LEFT = 34
@@ -319,7 +319,7 @@ export const StandingsBumpChart: React.FC = () => {
       <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between border-b border-[#192738]">
         <div>
           <h3 className="text-xs font-semibold text-white leading-tight">
-            Posiciones por jornada
+            Posiciones por fecha
           </h3>
           <p className="text-[11px] text-gray-400 mt-0.5">
             Simulación de intercambios en la tabla
@@ -349,7 +349,7 @@ export const StandingsBumpChart: React.FC = () => {
             viewBox={`0 0 ${SVG_W} ${SVG_H}`}
             className="w-full h-auto overflow-visible"
             role="img"
-            aria-label={`Gráfica de posiciones por jornada mostrando ${ROUNDS[activeRoundIdx]}`}
+            aria-label={`Gráfica de posiciones por fecha mostrando ${ROUNDS[activeRoundIdx]}`}
           >
             <defs>
               <clipPath id="login-bump-clip">
@@ -357,7 +357,7 @@ export const StandingsBumpChart: React.FC = () => {
               </clipPath>
             </defs>
 
-            {/* Vertical round guides anchored to Jornada 1..4 */}
+            {/* Vertical round guides anchored to Fecha 1..4 */}
             {ROUNDS.map((label, idx) => {
               const x = getX(idx)
               const isCurrent = idx === activeRoundIdx
@@ -583,7 +583,7 @@ export const StandingsBumpChart: React.FC = () => {
                       {isChampion ? (
                         <span className="text-amber-300 font-semibold">Campeón</span>
                       ) : (
-                        <span className="text-gray-500" title="Puntos ganados en la jornada">
+                        <span className="text-gray-500" title="Puntos ganados en la fecha">
                           PG {pgLabel}
                         </span>
                       )}

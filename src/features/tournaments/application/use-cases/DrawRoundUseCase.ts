@@ -14,7 +14,7 @@ export class DrawRoundUseCase {
       throw new Error('ID de torneo inválido.')
     }
     if (!Array.isArray(teamIds) || teamIds.length < 2) {
-      throw new Error('Debes seleccionar al menos 2 equipos para sortear la jornada.')
+      throw new Error('Debes seleccionar al menos 2 equipos para sortear la fecha.')
     }
     if (!token) {
       throw new Error('No se encontró un token de autenticación válido.')

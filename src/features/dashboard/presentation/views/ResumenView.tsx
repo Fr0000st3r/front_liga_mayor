@@ -393,7 +393,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
   const enrolledIds = new Set(enrolledTeams.map((team) => team.id))
   const availableTeams = leagueTeams.filter((team) => !enrolledIds.has(team.id))
 
-  // Métricas de partidos y jornadas
+  // Métricas de partidos y fechas
   const finishedMatches = matches.filter((m) => m.status === 'finished')
   const totalGoals = finishedMatches.reduce(
     (sum, m) => sum + (m.localScore ?? 0) + (m.visitorScore ?? 0),
@@ -445,7 +445,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
     }
   }, [isPendingMatchesAllowed, pastRoundsStrategy])
 
-  // Partidos de la jornada activa para vista previa
+  // Partidos de la fecha activa para vista previa
   const activeRoundMatches = matches.filter((m) => m.round === activeRoundNumber).slice(0, 4)
   const pendingInActiveRound = matches.filter(
     (m) => m.round === activeRoundNumber && m.status !== 'finished'
@@ -499,7 +499,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
     const result = await drawRound(teamIds, oddTeamId)
     if (result) {
       setSuccessMsg(
-        `¡Jornada ${result.round} sorteada con éxito! Se programaron ${result.totalMatches} partidos.`
+        `¡Fecha ${result.round} sorteada con éxito! Se programaron ${result.totalMatches} partidos.`
       )
       setTimeout(() => setSuccessMsg(null), 5000)
       return true
@@ -591,7 +591,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
       >
         {/* Fotografía nocturna del campo */}
         <div
-          className="absolute inset-0 bg-cover bg-center sm:bg-right-center mix-blend-screen opacity-60 sm:opacity-70 pointer-events-none"
+          className="absolute inset-0 bg-cover bg-left sm:bg-right-center mix-blend-screen opacity-60 sm:opacity-70 pointer-events-none"
           style={{
             backgroundImage: `url('/img_test_tournament.png')`,
           }}
@@ -650,22 +650,38 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
 
               {/* Pills de reglas del torneo */}
               <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-200">
-                <span className="px-2.5 py-1 rounded-lg bg-[#142030]/90 border border-[#21354A] font-medium backdrop-blur-sm">
+                <span
+                  title="Formato de competencia del torneo"
+                  className="px-2.5 py-1 rounded-lg bg-[#142030]/90 border border-[#21354A] font-medium backdrop-blur-sm cursor-help"
+                >
                   {typeName}
                 </span>
                 {!isKnockout && (
                   <>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#142030]/90 border border-[#21354A] backdrop-blur-sm">
+                    <span
+                      title={
+                        t.hasReturnLeg
+                          ? 'Cada equipo se enfrenta dos veces (local y visitante)'
+                          : 'Cada equipo se enfrenta una sola vez en Fase Regular'
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#142030]/90 border border-[#21354A] backdrop-blur-sm cursor-help"
+                    >
                       <Repeat className="w-3 h-3 text-[#38BDF8]" />
                       {t.hasReturnLeg ? 'Ida y vuelta' : 'Solo ida'}
                     </span>
-                    <span className="px-2.5 py-1 rounded-lg bg-[#142030]/90 border border-[#21354A] font-mono text-[10px] backdrop-blur-sm">
+                    <span
+                      title={`Puntos: ${t.pointsPerWin ?? 3} por ganar, ${t.pointsPerDraw ?? 1} por empatar, ${t.pointsPerLoss ?? 0} por perder y ${t.pointsPerPenaltyWin ?? 0} extra por ganar en penales`}
+                      className="px-2.5 py-1 rounded-lg bg-[#142030]/90 border border-[#21354A] font-mono text-[10px] backdrop-blur-sm cursor-help"
+                    >
                       {t.pointsPerWin ?? 3}G / {t.pointsPerDraw ?? 1}E / {t.pointsPerLoss ?? 0}P / {t.pointsPerPenaltyWin ?? 0}Pen
                     </span>
                   </>
                 )}
                 {t.hasPlayoffs && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#142030]/90 border border-[#21354A] text-[#00E599] backdrop-blur-sm">
+                  <span
+                    title={`Los mejores ${t.playoffTeamsCount || 8} equipos de la tabla clasifican a la fase final`}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#142030]/90 border border-[#21354A] text-[#00E599] backdrop-blur-sm cursor-help"
+                  >
                     <Zap className="w-3 h-3" />
                     Liguilla Top {t.playoffTeamsCount || 8}
                   </span>
@@ -738,7 +754,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                   Aún no hay equipos inscritos en este torneo. Selecciona los clubes de tu liga para
                   inscribirlos; necesitas al menos{' '}
                   <strong className="text-[#c7ff00]">{MIN_TEAMS_FOR_FIRST_ROUND} equipos</strong>{' '}
-                  para poder sortear los encuentros de la Jornada 1.
+                  para poder sortear los encuentros de la Fecha 1.
                 </p>
               </div>
 
@@ -783,7 +799,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                   </h3>
                   <p className="text-xs text-gray-400">
                     Primero registra los clubes de tu liga (mínimo {MIN_TEAMS_FOR_FIRST_ROUND} para
-                    iniciar la Jornada 1) y luego vuelve aquí para inscribirlos al torneo.
+                    iniciar la Fecha 1) y luego vuelve aquí para inscribirlos al torneo.
                   </p>
                 </div>
                 <Button
@@ -818,7 +834,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                     <span className="text-rose-400 font-medium">{enrollValidation}</span>
                   ) : selectedTeamIds.length >= MIN_TEAMS_FOR_FIRST_ROUND ? (
                     <span className="text-[#00E599] font-medium">
-                      ¡Excelente! Con {selectedTeamIds.length} equipos podrás sortear la Jornada 1
+                      ¡Excelente! Con {selectedTeamIds.length} equipos podrás sortear la Fecha 1
                       al terminar la inscripción.
                     </span>
                   ) : (
@@ -828,7 +844,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                         {MIN_TEAMS_FOR_FIRST_ROUND - selectedTeamIds.length}
                       </strong>{' '}
                       equipo(s) para alcanzar el mínimo de {MIN_TEAMS_FOR_FIRST_ROUND} y habilitar
-                      el sorteo de la Jornada 1.
+                      el sorteo de la Fecha 1.
                     </span>
                   )}
                 </div>
@@ -853,7 +869,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
         <>
           {/* 2. BARRA DE KPIs DEL TORNEO */}
           <div data-tour="resumen-kpis" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="text-left p-5 rounded-2xl bg-[#0F1722]/90 border border-[#1E2E42] hover:border-[#38BDF8]/50 transition-all group">
+            <div className="hidden sm:block text-left p-5 rounded-2xl bg-[#0F1722]/90 border border-[#1E2E42] hover:border-[#38BDF8]/50 transition-all group">
               <div className="flex items-center justify-between text-xs text-gray-400">
                 <span className="font-mono uppercase tracking-wider text-[10px]">Equipos</span>
                 <Shield className="w-4 h-4 text-[#38BDF8]" />
@@ -875,7 +891,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
 
             <div className="text-left p-5 rounded-2xl bg-[#0F1722]/90 border border-[#1E2E42] hover:border-[#c7ff00]/50 transition-all group">
               <div className="flex items-center justify-between text-xs text-gray-400">
-                <span className="font-mono uppercase tracking-wider text-[10px]">Jornadas</span>
+                <span className="font-mono uppercase tracking-wider text-[10px]">Fechas</span>
                 <Calendar className="w-4 h-4 text-[#c7ff00]" />
               </div>
               <div className="mt-2 flex items-baseline gap-2">
@@ -891,9 +907,35 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
               >
                 {finishedMatches.length}/{matches.length} partidos finalizados
               </button>
+
+              {matches.length > 0 && !(t.hasPlayoffs && isRegularFinished && !hasPlayoffsGenerated) && (
+                <div className="sm:hidden mt-3 pt-3 border-t border-[#1E2E42] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border ${
+                        pendingInActiveRound > 0
+                          ? 'bg-[#c7ff00]/10 border-[#c7ff00]/20 text-[#c7ff00]'
+                          : 'bg-[#00E599]/10 border-[#00E599]/20 text-[#00E599]'
+                      }`}
+                    >
+                      <Clock className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white leading-tight truncate">
+                        Fecha {activeRoundNumber} en curso
+                      </p>
+                      <p className={`text-[10px] font-medium ${pendingInActiveRound > 0 ? 'text-amber-300' : 'text-[#00E599]'}`}>
+                        {pendingInActiveRound > 0
+                          ? `Faltan ${pendingInActiveRound} ${pendingInActiveRound === 1 ? 'partido' : 'partidos'}`
+                          : 'Marcadores registrados'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="text-left p-5 rounded-2xl bg-[#0F1722]/90 border border-[#1E2E42] hover:border-[#00E599]/50 transition-all group">
+            <div className="hidden sm:block text-left p-5 rounded-2xl bg-[#0F1722]/90 border border-[#1E2E42] hover:border-[#00E599]/50 transition-all group">
               <div className="flex items-center justify-between text-xs text-gray-400">
                 <span className="font-mono uppercase tracking-wider text-[10px]">Goles</span>
                 <Target className="w-4 h-4 text-[#00E599]" />
@@ -951,10 +993,10 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-white">
-                      Faltan {MIN_TEAMS_FOR_FIRST_ROUND - enrolledTeams.length} equipo(s) para sortear la Jornada 1
+                      Faltan {MIN_TEAMS_FOR_FIRST_ROUND - enrolledTeams.length} equipo(s) para sortear la Fecha 1
                     </h4>
                     <p className="text-[11px] text-gray-300">
-                      Tienes {enrolledTeams.length} de {MIN_TEAMS_FOR_FIRST_ROUND} equipos mínimos inscritos para poder sortear los encuentros de la primera jornada.
+                      Tienes {enrolledTeams.length} de {MIN_TEAMS_FOR_FIRST_ROUND} equipos mínimos inscritos para poder sortear los encuentros de la primera fecha.
                     </p>
                   </div>
                 </div>
@@ -983,7 +1025,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                       ¡{enrolledTeams.length} equipos listos para iniciar!
                     </h4>
                     <p className="text-[11px] text-gray-300">
-                      Sortea y genera la Jornada 1 para comenzar el rol de juegos.
+                      Sortea y genera la Fecha 1 para comenzar el rol de juegos.
                     </p>
                   </div>
                 </div>
@@ -997,7 +1039,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                   onClick={() => setShowDrawRoundModal(true)}
                   className="w-full sm:w-auto"
                 >
-                  ⚡ Sortear Jornada 1
+                  ⚡ Sortear Fecha 1
                 </Button>
               </div>
             )}
@@ -1032,7 +1074,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
             )}
 
             {matches.length > 0 && !(t.hasPlayoffs && isRegularFinished && !hasPlayoffsGenerated) && (
-              <div className="p-4 rounded-2xl bg-[#0F1722]/90 border border-[#1E2E42] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="hidden sm:flex p-4 rounded-2xl bg-[#0F1722]/90 border border-[#1E2E42] flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${pendingInActiveRound > 0
@@ -1044,10 +1086,10 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                   </div>
                   <div>
                     <span className="text-[10px] font-mono uppercase tracking-widest text-gray-400">
-                // JORNADA ACTIVA
+                // FECHA ACTIVA
                     </span>
                     <h4 className="text-sm sm:text-base font-bold text-white leading-tight">
-                      Jornada {activeRoundNumber} en curso
+                      Fecha {activeRoundNumber} en curso
                     </h4>
                   </div>
                 </div>
@@ -1129,7 +1171,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                   {isTournamentInProgress && (
                     <div className="p-3.5 rounded-xl bg-[#111C2B] border border-[#1E2E42] space-y-2">
                       <p className="text-xs font-semibold text-white">
-                        Estrategia para jornadas pasadas
+                        Estrategia para fechas pasadas
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <button
@@ -1144,8 +1186,8 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                           <span className="font-bold block">Partidos Pendientes</span>
                           <span className="text-[11px] text-gray-400">
                             {isPendingMatchesAllowed
-                              ? 'Genera partidos atrasados como jornadas dobles.'
-                              : `Solo disponible hasta la Jornada ${maxAllowedRoundForDouble}.`}
+                              ? 'Genera partidos atrasados como fechas dobles.'
+                              : `Solo disponible hasta la Fecha ${maxAllowedRoundForDouble}.`}
                           </span>
                         </button>
                         <button
@@ -1158,7 +1200,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                         >
                           <span className="font-bold block">Puntos Perdidos</span>
                           <span className="text-[11px] text-gray-400">
-                            Se integra desde la jornada actual sin partidos atrasados.
+                            Se integra desde la fecha actual sin partidos atrasados.
                           </span>
                         </button>
                       </div>
@@ -1185,7 +1227,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
             </form>
           )}
 
-          {/* 4. VISTA PREVIA EN VIVO (TOP TABLA + JORNADA ACTIVA) */}
+          {/* 4. VISTA PREVIA EN VIVO (TOP TABLA + FECHA ACTIVA) */}
           <div data-tour="resumen-live-preview" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Columna Izquierda: Top 5 Tabla General */}
             <div className="rounded-3xl bg-[#0F1722]/90 border border-[#1E2E42] p-5 sm:p-6 flex flex-col justify-between space-y-4">
@@ -1290,13 +1332,13 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
               )}
             </div>
 
-            {/* Columna Derecha: Partidos de la Jornada Activa */}
+            {/* Columna Derecha: Partidos de la Fecha Activa */}
             <div className="rounded-3xl bg-[#0F1722]/90 border border-[#1E2E42] p-5 sm:p-6 flex flex-col justify-start space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-[#38BDF8]" />
                   <h3 className="text-sm font-bold text-white">
-                    {matches.length > 0 ? `Jornada ${activeRoundNumber}` : 'Próximos Partidos'}
+                    {matches.length > 0 ? `Fecha ${activeRoundNumber}` : 'Próximos Partidos'}
                   </h3>
                 </div>
                 <button
@@ -1365,8 +1407,8 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
             </div>
           </div>
 
-          {/* 5. EVOLUCIÓN DE POSICIONES POR JORNADA */}
-          <div data-tour="resumen-participants">
+          {/* 5. EVOLUCIÓN DE POSICIONES POR FECHA */}
+          <div data-tour="resumen-participants" className="hidden sm:block">
             <StandingsEvolutionChart
               matches={matches}
               pointsPerWin={t.pointsPerWin}
@@ -1378,7 +1420,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
         </>
       )}
 
-      {/* Modal de Sorteo de Jornada */}
+      {/* Modal de Sorteo de Fecha */}
       <DrawRoundModal
         isOpen={showDrawRoundModal}
         onClose={() => {

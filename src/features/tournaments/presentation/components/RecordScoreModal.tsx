@@ -118,7 +118,7 @@ export const RecordScoreModal: React.FC<RecordScoreModalProps> = ({
                 Registrar Marcador Final
               </h3>
               <p className="text-xs text-gray-400">
-                Jornada {match.round} · Partido #{match.id}
+                Fecha {match.round} · Partido #{match.id}
               </p>
             </div>
           </div>

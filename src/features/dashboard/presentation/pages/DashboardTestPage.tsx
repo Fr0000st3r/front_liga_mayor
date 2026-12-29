@@ -200,7 +200,7 @@ export const DashboardTestPage: React.FC = () => {
               </div>
               <div className="flex justify-between py-1 border-b border-[#14202E]">
                 <span className="text-gray-400">Fase:</span>
-                <span className="font-semibold text-[#00E599]">Jornada Regular</span>
+                <span className="font-semibold text-[#00E599]">Fecha Regular</span>
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-gray-400">Sistema:</span>

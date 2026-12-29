@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Chart from 'react-apexcharts'
 import { ApexOptions } from 'apexcharts'
-import { TrendingUp } from 'lucide-react'
+import { TrendingUp, RotateCw, X } from 'lucide-react'
 import { TournamentMatch } from '../../domain/entities/Tournament'
 import { TeamLogoVariants } from '../../../teams/domain/entities/Team'
 import { TeamLogo } from '../../../../shared/ui/TeamLogo'
@@ -57,7 +57,18 @@ export const StandingsEvolutionChart: React.FC<StandingsEvolutionChartProps> = (
   const [activeTeamId, setActiveTeamId] = useState<number | null>(null)
   const [hasBeenVisible, setHasBeenVisible] = useState(false)
   const [replayKey, setReplayKey] = useState(0)
+  const [isPortraitMobile, setIsPortraitMobile] = useState(false)
+  const [dismissRotateHint, setDismissRotateHint] = useState(false)
   const chartContainerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const mq = window.matchMedia('(max-width: 767px) and (orientation: portrait)')
+    const update = () => setIsPortraitMobile(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
 
   useEffect(() => {
     const el = chartContainerRef.current
@@ -231,10 +242,10 @@ export const StandingsEvolutionChart: React.FC<StandingsEvolutionChartProps> = (
       <div className="p-8 text-center space-y-2 rounded-2xl bg-[#0F1722] border border-[#1E2E42]">
         <TrendingUp className="w-6 h-6 text-gray-500 mx-auto" />
         <p className="text-xs text-gray-300 font-semibold">
-          Aún no hay jornadas finalizadas para graficar la evolución de posiciones.
+          Aún no hay fechas finalizadas para graficar la evolución de posiciones.
         </p>
         <p className="text-[11px] text-gray-400">
-          Registra los marcadores de al menos una jornada para ver cómo se mueven los equipos.
+          Registra los marcadores de al menos una fecha para ver cómo se mueven los equipos.
         </p>
       </div>
     )
@@ -379,7 +390,7 @@ export const StandingsEvolutionChart: React.FC<StandingsEvolutionChartProps> = (
       x: {
         formatter: (_val, opts) => {
           const idx = opts?.dataPointIndex ?? 0
-          return idx === 0 ? 'Inicio del torneo (J0)' : `Jornada ${rounds[idx - 1]}`
+          return idx === 0 ? 'Inicio del torneo (J0)' : `Fecha ${rounds[idx - 1]}`
         },
       },
       y: {
@@ -403,12 +414,36 @@ export const StandingsEvolutionChart: React.FC<StandingsEvolutionChartProps> = (
     <div className="rounded-2xl border border-[#1B293A] bg-[#0A111A] p-4 sm:p-5 space-y-4 shadow-xl">
       <div>
         <h4 className="text-xs font-bold text-white uppercase tracking-wider">
-          Evolución de Posiciones por Jornada
+          Evolución de Posiciones por Fecha
         </h4>
         <p className="text-[11px] text-gray-400">
-          Todos los equipos parten desde J0 y toman su posición desde la Jornada 1. Haz clic en un club para resaltar su trayectoria.
+          Todos los equipos parten desde J0 y toman su posición desde la Fecha 1. Haz clic en un club para resaltar su trayectoria.
         </p>
       </div>
+
+      {isPortraitMobile && !dismissRotateHint && (
+        <div className="flex items-start justify-between gap-3 rounded-xl border border-[#c7ff00]/30 bg-[#c7ff00]/10 px-3.5 py-2.5 text-left">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <RotateCw className="w-4 h-4 text-[#c7ff00] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-white leading-tight">
+                Gira tu teléfono para ver mejor la evolución
+              </p>
+              <p className="text-[11px] text-gray-300 mt-0.5">
+                En horizontal se aprecian mejor las fechas y trayectorias. Si prefieres, puedes verla aquí en vertical.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDismissRotateHint(true)}
+            aria-label="Ocultar sugerencia"
+            className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       <div ref={chartContainerRef} className="w-full min-h-[340px]">
         {hasBeenVisible ? (

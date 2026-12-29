@@ -56,7 +56,7 @@ function solveEvenPairingsList(
 }
 
 /**
- * Verifica si `oddTeamId` puede jugar Jornada Doble (2 rivales distintos sin repetir)
+ * Verifica si `oddTeamId` puede jugar Fecha Doble (2 rivales distintos sin repetir)
  * y los equipos restantes pueden emparejarse válidamente.
  */
 export function canSolveOddPairings(

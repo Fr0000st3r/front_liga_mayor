@@ -644,11 +644,11 @@ export class ApiTournamentRepository implements ITournamentRepository {
             throw new Error(firstError)
           }
         }
-        throw new Error(responseData?.message || `Error al sortear la jornada (${response.status})`)
+        throw new Error(responseData?.message || `Error al sortear la fecha (${response.status})`)
       }
 
       if (!responseData || !responseData.data) {
-        throw new Error('La respuesta del servidor no contiene los datos de la jornada sorteada.')
+        throw new Error('La respuesta del servidor no contiene los datos de la fecha sorteada.')
       }
 
       const res = responseData as DrawRoundResponseDto
@@ -656,11 +656,11 @@ export class ApiTournamentRepository implements ITournamentRepository {
     } catch (error: unknown) {
       if (error instanceof Error) {
         if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
-          throw new Error('No se pudo conectar con el servidor para sortear la jornada.')
+          throw new Error('No se pudo conectar con el servidor para sortear la fecha.')
         }
         throw error
       }
-      throw new Error('Ocurrió un error inesperado al sortear la jornada.')
+      throw new Error('Ocurrió un error inesperado al sortear la fecha.')
     }
   }
 
@@ -678,12 +678,12 @@ export class ApiTournamentRepository implements ITournamentRepository {
 
       if (!response.ok) {
         throw new Error(
-          responseData?.message || `Error al obtener el resumen de jornadas (${response.status})`
+          responseData?.message || `Error al obtener el resumen de fechas (${response.status})`
         )
       }
 
       if (!responseData || !responseData.data) {
-        throw new Error('La respuesta del servidor no contiene el resumen de jornadas.')
+        throw new Error('La respuesta del servidor no contiene el resumen de fechas.')
       }
 
       const res = responseData as RoundsSummaryResponseDto
@@ -691,11 +691,11 @@ export class ApiTournamentRepository implements ITournamentRepository {
     } catch (error: unknown) {
       if (error instanceof Error) {
         if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
-          throw new Error('No se pudo conectar con el servidor para consultar el resumen de jornadas.')
+          throw new Error('No se pudo conectar con el servidor para consultar el resumen de fechas.')
         }
         throw error
       }
-      throw new Error('Ocurrió un error inesperado al consultar el resumen de jornadas.')
+      throw new Error('Ocurrió un error inesperado al consultar el resumen de fechas.')
     }
   }
 
@@ -720,12 +720,12 @@ export class ApiTournamentRepository implements ITournamentRepository {
 
       if (!response.ok) {
         throw new Error(
-          responseData?.message || `Error al obtener el estado de jornadas del equipo (${response.status})`
+          responseData?.message || `Error al obtener el estado de fechas del equipo (${response.status})`
         )
       }
 
       if (!responseData || !responseData.data) {
-        throw new Error('La respuesta del servidor no contiene el estado de jornadas del equipo.')
+        throw new Error('La respuesta del servidor no contiene el estado de fechas del equipo.')
       }
 
       const res = responseData as TeamRoundsStatusResponseDto
@@ -734,12 +734,12 @@ export class ApiTournamentRepository implements ITournamentRepository {
       if (error instanceof Error) {
         if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
           throw new Error(
-            'No se pudo conectar con el servidor para consultar el estado de jornadas del equipo.'
+            'No se pudo conectar con el servidor para consultar el estado de fechas del equipo.'
           )
         }
         throw error
       }
-      throw new Error('Ocurrió un error inesperado al consultar el estado de jornadas del equipo.')
+      throw new Error('Ocurrió un error inesperado al consultar el estado de fechas del equipo.')
     }
   }
 }

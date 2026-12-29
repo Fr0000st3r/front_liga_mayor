@@ -142,7 +142,7 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
       const remaining = Math.max(0, requiredPerTeam - teamPlayed)
       status.set(team.id, {
         remaining,
-        // Solo cuenta pendientes cuando el equipo lleva menos PJ que las jornadas ya jugadas
+        // Solo cuenta pendientes cuando el equipo lleva menos PJ que las fechas ya jugadas
         extraPending: Math.max(0, maxOfficialRound - teamPlayed),
         isCompleted: requiredPerTeam > 0 && remaining === 0,
       })
@@ -171,20 +171,20 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
 
   const unavailableForFriendlyIds = useMemo(() => {
     const blocked = new Set<number>()
-    // Máximo 2 partidos por equipo por jornada (oficiales + amistosos combinados)
+    // Máximo 2 partidos por equipo por fecha (oficiales + amistosos combinados)
     const counts = new Map<number, number>()
     const addCount = (teamId: number) => {
       counts.set(teamId, (counts.get(teamId) ?? 0) + 1)
     }
 
-    // 1. Partidos ya guardados en la jornada seleccionada (oficiales y amistosos)
+    // 1. Partidos ya guardados en la fecha seleccionada (oficiales y amistosos)
     for (const m of matches) {
       if (m.round !== friendlyRound) continue
       addCount(m.teamLocalId)
       addCount(m.teamVisitorId)
     }
 
-    // 2. Partidos oficiales en la previsualización de la jornada actual
+    // 2. Partidos oficiales en la previsualización de la fecha actual
     if (friendlyRound === nextRoundNumber) {
       for (const [a, b] of previewPairings) {
         addCount(a)
@@ -192,7 +192,7 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
       }
     }
 
-    // 3. Amistosos pendientes de confirmar en la misma jornada
+    // 3. Amistosos pendientes de confirmar en la misma fecha
     for (const f of pendingFriendlies) {
       if (f.round !== friendlyRound) continue
       addCount(f.localId)
@@ -304,14 +304,14 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
     if (selectedTeamIds.length < minTeamsRequired) {
       setValidationError(
         nextRoundNumber === 1
-          ? 'Debes seleccionar al menos 8 equipos para sortear y generar la Jornada 1.'
-          : 'Debes seleccionar al menos 2 equipos para sortear y generar la jornada.'
+          ? 'Debes seleccionar al menos 8 equipos para sortear y generar la Fecha 1.'
+          : 'Debes seleccionar al menos 2 equipos para sortear y generar la fecha.'
       )
       return
     }
 
     if (isOdd && (!oddTeamId || !selectedTeamIds.includes(oddTeamId))) {
-      setValidationError('Al tener una cantidad impar de equipos, debes seleccionar cuál jugará Jornada Doble.')
+      setValidationError('Al tener una cantidad impar de equipos, debes seleccionar cuál jugará Fecha Doble.')
       return
     }
 
@@ -324,7 +324,7 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
 
     if (!pairings || pairings.length === 0) {
       setValidationError(
-        'No es posible generar una jornada sin repetir rivales con los equipos seleccionados. Ajusta la selección.'
+        'No es posible generar una fecha sin repetir rivales con los equipos seleccionados. Ajusta la selección.'
       )
       return
     }
@@ -360,7 +360,7 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
       return
     }
     if (friendlyRound < 1) {
-      setValidationError('La jornada debe ser mayor o igual a 1.')
+      setValidationError('La fecha debe ser mayor o igual a 1.')
       return
     }
 
@@ -372,7 +372,7 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
         round: friendlyRound,
       },
     ])
-    setFriendlySuccess(`Amistoso agregado a la previsualización (Jornada ${friendlyRound}).`)
+    setFriendlySuccess(`Amistoso agregado a la previsualización (Fecha ${friendlyRound}).`)
     setShowFriendlyForm(false)
   }
 
@@ -392,8 +392,8 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
               <h2 className="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2 flex-wrap">
                 <span>
                   {step === 'select'
-                    ? `Sortear Jornada ${nextRoundNumber}`
-                    : `Previsualización · Jornada ${nextRoundNumber}`}
+                    ? `Sortear Fecha ${nextRoundNumber}`
+                    : `Previsualización · Fecha ${nextRoundNumber}`}
                 </span>
                 <span className="px-2 py-0.5 rounded-md bg-[#00E599]/20 text-[#00E599] text-[10px] font-mono font-bold">
                   {step === 'select' ? 'PASO 1 DE 2' : 'PASO 2 DE 2'}
@@ -412,8 +412,8 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
                   { force: true }
                 )
               }
-              title="Ver guía para sortear jornada"
-              aria-label="Ver guía para sortear jornada"
+              title="Ver guía para sortear fecha"
+              aria-label="Ver guía para sortear fecha"
               className="w-8 h-8 rounded-lg bg-[#14202E] hover:bg-[#1A2A3D] border border-[#223448] text-gray-400 hover:text-[#c7ff00] hover:border-[#c7ff00]/40 flex items-center justify-center transition"
             >
               <HelpCircle className="w-4 h-4" />
@@ -470,7 +470,7 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
                 return (
                   <li key={m.id} className="text-[11px] text-amber-100/90 list-disc">
                     <span className="font-semibold text-white">{localName}</span> vs{' '}
-                    <span className="font-semibold text-white">{visitorName}</span> - Jornada{' '}
+                    <span className="font-semibold text-white">{visitorName}</span> - Fecha{' '}
                     {m.round} - Pendiente de registrar
                   </li>
                 )
@@ -584,7 +584,7 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
                 </div>
               </div>
 
-              {/* Columna derecha: Reglas, jornada doble y resumen */}
+              {/* Columna derecha: Reglas, fecha doble y resumen */}
               <div className="lg:col-span-5 space-y-4">
                 <div className="p-4 rounded-2xl bg-[#121E2C] border border-[#21354A] text-xs space-y-2 text-gray-300">
                   <div className="flex items-center gap-2.5 text-white font-bold text-sm sm:text-base">
@@ -596,12 +596,12 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
                   </p>
                 </div>
 
-                {/* Configuración especial: Cantidad Impar / Jornada Doble */}
+                {/* Configuración especial: Cantidad Impar / Fecha Doble */}
                 {isOdd && selectedCount >= 3 && (
                   <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2.5 animate-fadeIn">
                     <div className="flex items-center gap-2 text-amber-300 text-xs font-bold">
                       <Repeat className="w-4 h-4 text-amber-400 shrink-0" />
-                      <span>Número impar ({selectedCount}) · Jornada Doble Requerida</span>
+                      <span>Número impar ({selectedCount}) · Fecha Doble Requerida</span>
                     </div>
                     <p className="text-[11px] text-gray-300 leading-relaxed">
                       Para que todos tengan partido en esta fecha, un equipo debe jugar <strong className="text-white">2 partidos</strong> contra rivales distintos. Selecciona qué equipo jugará doble:
@@ -626,7 +626,7 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
                         </select>
                       ) : (
                         <p className="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
-                          Ningún equipo seleccionado cumple con las condiciones para jugar Jornada Doble sin repetir rivales. Ajusta la selección de equipos.
+                          Ningún equipo seleccionado cumple con las condiciones para jugar Fecha Doble sin repetir rivales. Ajusta la selección de equipos.
                         </p>
                       )}
                     </div>
@@ -675,7 +675,7 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
                   iconPosition="left"
                   disabled={selectedCount < minTeamsRequired || (isOdd && validOddTeams.length === 0)}
                 >
-                  Confirmar y Generar Jornada {nextRoundNumber}
+                  Confirmar y Generar Fecha {nextRoundNumber}
                 </Button>
               </span>
             </div>
@@ -689,7 +689,7 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
                   Enfrentamientos propuestos ({previewPairings.length + pendingFriendlies.length} partidos)
                 </h3>
                 <p className="text-[11px] text-gray-400">
-                  Revisa los cruces antes de guardar la jornada. También puedes agregar partidos amistosos que no afecten la tabla.
+                  Revisa los cruces antes de guardar la fecha. También puedes agregar partidos amistosos que no afecten la tabla.
                 </p>
               </div>
               {onCreateFriendlyMatch && !showFriendlyForm && (
@@ -719,7 +719,7 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
                 </p>
                 {availableFriendlyTeams.length < 2 ? (
                   <p className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2">
-                    No hay suficientes equipos disponibles (se excluyen los que ya tienen jornada doble o amistoso en esta previsualización).
+                    No hay suficientes equipos disponibles (se excluyen los que ya tienen fecha doble o amistoso en esta previsualización).
                   </p>
                 ) : (
                   <>
@@ -917,7 +917,7 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
                 iconPosition="left"
                 onClick={handleConfirmSave}
               >
-                Guardar Jornada {nextRoundNumber}
+                Guardar Fecha {nextRoundNumber}
               </Button>
             </div>
           </div>

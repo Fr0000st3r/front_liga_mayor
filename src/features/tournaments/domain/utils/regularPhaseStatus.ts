@@ -12,7 +12,7 @@ export interface RegularPhaseEvaluation {
 
 /**
  * Evalúa dinámicamente el progreso de la Fase Regular de un torneo:
- * - Calcula las jornadas requeridas según equipos activos inscritos y si es ida y vuelta.
+ * - Calcula las fechas requeridas según equipos activos inscritos y si es ida y vuelta.
  * - Verifica que todos los partidos de Fase Regular estén finalizados.
  * - Verifica que todos los equipos activos se hayan enfrentado al menos 1 vez (o 2 si es ida y vuelta).
  * - Verifica que todos los equipos activos hayan jugado el mismo número de partidos.

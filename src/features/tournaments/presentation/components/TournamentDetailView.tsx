@@ -148,13 +148,13 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
     isRegularFinished,
   } = evaluateRegularPhaseStatus(t, matches, roundsSummary)
 
-  // Jornadas únicas disponibles
+  // Fechas únicas disponibles
   const totalRounds = matches.length > 0 ? Math.max(...matches.map((m) => m.round)) : 0
   const roundNumbers = Array.from({ length: totalRounds }, (_, i) => i + 1)
 
   // Regla de negocio para inscripción de equipos en torneo en curso:
-  // - Hasta 2 jornadas antes de la mitad (≤ maxAllowedRoundForDouble): se permite pending_matches o loss_points.
-  // - Desde 1 jornada antes de la mitad (> maxAllowedRoundForDouble): solo se permite loss_points.
+  // - Hasta 2 fechas antes de la mitad (≤ maxAllowedRoundForDouble): se permite pending_matches o loss_points.
+  // - Desde 1 fecha antes de la mitad (> maxAllowedRoundForDouble): solo se permite loss_points.
   const finishedMatches = matches.filter((m) => m.status === 'finished')
   const lastFinishedRound =
     finishedMatches.length > 0 ? Math.max(...finishedMatches.map((m) => m.round)) : 0
@@ -177,7 +177,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
       ? matches
       : matches.filter((m) => m.round === effectiveRoundFilter)
 
-  // Agrupación por jornada para renderizado
+  // Agrupación por fecha para renderizado
   const matchesByRound = filteredMatches.reduce<Record<number, typeof matches>>((acc, match) => {
     if (!acc[match.round]) {
       acc[match.round] = []
@@ -218,7 +218,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
       pastRoundsStrategy === 'pending_matches'
     ) {
       setEnrollValidation(
-        `La opción de partidos pendientes solo está permitida hasta 2 jornadas antes de la mitad (hasta la Jornada ${maxAllowedRoundForDouble}). El torneo ya se encuentra en la Jornada ${lastFinishedRound}. Por favor selecciona "Puntos Perdidos".`
+        `La opción de partidos pendientes solo está permitida hasta 2 fechas antes de la mitad (hasta la Fecha ${maxAllowedRoundForDouble}). El torneo ya se encuentra en la Fecha ${lastFinishedRound}. Por favor selecciona "Puntos Perdidos".`
       )
       return
     }
@@ -266,7 +266,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
       }
       setSelectedRoundFilter(result.round)
       setSuccessMsg(
-        `¡Jornada ${result.round} generada y sorteada con éxito! Se programaron ${result.totalMatches} partidos.${result.hasDoubleMatch ? ' Incluye 1 equipo con jornada doble.' : ''
+        `¡Fecha ${result.round} generada y sorteada con éxito! Se programaron ${result.totalMatches} partidos.${result.hasDoubleMatch ? ' Incluye 1 equipo con fecha doble.' : ''
         }`
       )
       setTimeout(() => setSuccessMsg(null), 6000)
@@ -462,7 +462,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                 </div>
               </div>
 
-              {/* Banner CTA para Sortear Jornadas si hay equipos suficientes */}
+              {/* Banner CTA para Sortear Fechas si hay equipos suficientes */}
               {!isKnockout && (t.teams?.length || 0) >= 2 && (
                 <div className="p-4 rounded-2xl bg-gradient-to-r from-[#00E599]/15 via-[#122438] to-[#38BDF8]/15 border border-[#00E599]/30 flex flex-col sm:flex-row items-center justify-between gap-3 animate-fadeIn">
                   <div className="flex items-center gap-3">
@@ -474,22 +474,22 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                         <h4 className="text-xs font-bold text-white">
                           {matches.length === 0
                             ? `¡${t.teams?.length} equipos listos para iniciar!`
-                            : `Jornada ${roundsSummary?.activeRound || totalRounds} en juego`}
+                            : `Fecha ${roundsSummary?.activeRound || totalRounds} en juego`}
                         </h4>
                         <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00E599]/20 text-[#00E599] font-bold">
                           {matches.length === 0
                             ? expectedRounds > 0
-                              ? `FASE REGULAR · ${expectedRounds} JORNADAS`
+                              ? `FASE REGULAR · ${expectedRounds} FECHAS`
                               : 'FASE REGULAR'
                             : expectedRounds > 0
-                              ? `${totalRounds} DE ${expectedRounds} JORNADAS`
-                              : `${totalRounds} JORNADAS CREADAS`}
+                              ? `${totalRounds} DE ${expectedRounds} FECHAS`
+                              : `${totalRounds} FECHAS CREADAS`}
                         </span>
                       </div>
                       <p className="text-[11px] text-gray-300 mt-0.5">
                         {matches.length === 0
-                          ? 'Sortea y genera la Jornada 1 con los clubes participantes.'
-                          : `Ya puedes sortear y generar la siguiente Jornada (${nextRoundNumber}).`}
+                          ? 'Sortea y genera la Fecha 1 con los clubes participantes.'
+                          : `Ya puedes sortear y generar la siguiente Fecha (${nextRoundNumber}).`}
                       </p>
                     </div>
                   </div>
@@ -504,7 +504,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                     iconPosition="left"
                     className="w-full sm:w-auto text-xs whitespace-nowrap shadow-md shadow-[#00E599]/20 font-bold"
                   >
-                    {matches.length === 0 ? '⚡ Sortear Jornada 1' : `+ Sortear Jornada ${nextRoundNumber}`}
+                    {matches.length === 0 ? '⚡ Sortear Fecha 1' : `+ Sortear Fecha ${nextRoundNumber}`}
                   </Button>
                 </div>
               )}
@@ -641,20 +641,20 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                       </div>
                     )}
 
-                    {/* Selector de Estrategia para Jornadas Pasadas (cuando el torneo está en progreso o tiene partidos) */}
+                    {/* Selector de Estrategia para Fechas Pasadas (cuando el torneo está en progreso o tiene partidos) */}
                     {isTournamentInProgress && availableTeams.length > 0 && (
                       <div className="p-3.5 sm:p-4 rounded-xl bg-[#09111C] border border-[#1E2E42] space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             <Repeat className="w-4 h-4 text-[#00E599]" />
                             <h4 className="text-xs font-bold text-white">
-                              Estrategia para Jornadas Pasadas
+                              Estrategia para Fechas Pasadas
                             </h4>
                           </div>
                           {isPendingMatchesAllowed ? (
                             <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#00E599]/15 border border-[#00E599]/30 text-[#00E599] font-bold flex items-center gap-1">
                               <CheckCircle2 className="w-3 h-3" />
-                              Jornadas Dobles Habilitadas (J{lastFinishedRound} ≤ J{maxAllowedRoundForDouble})
+                              Fechas Dobles Habilitadas (J{lastFinishedRound} ≤ J{maxAllowedRoundForDouble})
                             </span>
                           ) : (
                             <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold flex items-center gap-1">
@@ -669,11 +669,11 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                           <Info className="w-4 h-4 text-[#38BDF8] shrink-0 mt-0.5" />
                           <div className="space-y-0.5">
                             <p>
-                              Avance del torneo: <strong className="text-white">Jornada {lastFinishedRound}</strong> de <strong className="text-white">{totalRounds}</strong> (Mitad: J{halfRound} | Límite jornadas dobles: J{maxAllowedRoundForDouble}).
+                              Avance del torneo: <strong className="text-white">Fecha {lastFinishedRound}</strong> de <strong className="text-white">{totalRounds}</strong> (Mitad: J{halfRound} | Límite fechas dobles: J{maxAllowedRoundForDouble}).
                             </p>
                             {!isPendingMatchesAllowed && (
                               <p className="text-amber-400 font-medium">
-                                * Se ha superado el límite de 2 jornadas antes de la mitad. Para evitar sobrecarga de partidos, los nuevos equipos solo pueden integrarse con puntos perdidos.
+                                * Se ha superado el límite de 2 fechas antes de la mitad. Para evitar sobrecarga de partidos, los nuevos equipos solo pueden integrarse con puntos perdidos.
                               </p>
                             )}
                           </div>
@@ -721,8 +721,8 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                               </div>
                               <p className="text-[11px] text-gray-300 leading-relaxed">
                                 {!isPendingMatchesAllowed
-                                  ? `Inhabilitado: Solo disponible hasta la Jornada ${maxAllowedRoundForDouble}.`
-                                  : 'Genera los partidos atrasados contra los rivales de las jornadas no jugadas (listos para programarse como jornadas dobles).'}
+                                  ? `Inhabilitado: Solo disponible hasta la Fecha ${maxAllowedRoundForDouble}.`
+                                  : 'Genera los partidos atrasados contra los rivales de las fechas no jugadas (listos para programarse como fechas dobles).'}
                               </p>
                             </div>
                           </button>
@@ -754,7 +754,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                                 )}
                               </div>
                               <p className="text-[11px] text-gray-300 leading-relaxed">
-                                No genera partidos atrasados, incorporando al equipo directamente a partir de la jornada actual.
+                                No genera partidos atrasados, incorporando al equipo directamente a partir de la fecha actual.
                               </p>
                             </div>
                           </button>
@@ -917,7 +917,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
         </div>
       )}
 
-      {/* TAB 3: ROL DE JUEGOS & JORNADAS */}
+      {/* TAB 3: ROL DE JUEGOS & FECHAS */}
       {activeTab === 'fixture' && (
         <div className="space-y-4">
           {/* Liguilla CTA Banner en Fixture si la fase regular está concluida */}
@@ -972,19 +972,19 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
               ))}
             </div>
           ) : matches.length === 0 ? (
-            /* Empty State para Sortear Jornada 1 */
+            /* Empty State para Sortear Fecha 1 */
             <div className="p-8 rounded-3xl bg-[#0B121C]/80 border border-dashed border-[#1E2E42] text-center space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-[#00E599]/15 border border-[#00E599]/30 text-[#00E599] flex items-center justify-center mx-auto shadow-lg shadow-[#00E599]/10">
                 <Shuffle className="w-6 h-6" />
               </div>
               <div className="space-y-1 max-w-md mx-auto">
-                <h3 className="text-sm font-bold text-white">Aún no se han sorteado jornadas</h3>
+                <h3 className="text-sm font-bold text-white">Aún no se han sorteado fechas</h3>
                 <p className="text-xs text-gray-400">
-                  Las jornadas se van generando de forma dinámica fecha a fecha, emparejando a los equipos sin repetir rivales y balanceando localías.
+                  Las fechas se van generando de forma dinámica fecha a fecha, emparejando a los equipos sin repetir rivales y balanceando localías.
                 </p>
                 {expectedRounds > 0 && (
                   <p className="text-[11px] font-mono text-[#00E599] pt-1">
-                    Jornadas requeridas para Fase Regular: {expectedRounds} ({t.hasReturnLeg ? 'Ida y Vuelta' : 'Una vuelta'})
+                    Fechas requeridas para Fase Regular: {expectedRounds} ({t.hasReturnLeg ? 'Ida y Vuelta' : 'Una vuelta'})
                   </p>
                 )}
               </div>
@@ -1001,7 +1001,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                   iconPosition="left"
                   className="bg-[#00E599] text-black font-bold hover:bg-[#00c985] shadow-lg shadow-[#00E599]/20"
                 >
-                  ⚡ Sortear Jornada 1
+                  ⚡ Sortear Fecha 1
                 </Button>
                 {(t.teams?.length || 0) < 2 && (
                   <p className="text-[11px] text-amber-400/90 mt-2 font-medium">
@@ -1013,7 +1013,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
           ) : (
             /* Vista de Partidos Generados */
             <div className="space-y-4">
-              {/* Fixture Control Bar con Resumen de Jornadas y Botón de Sortear */}
+              {/* Fixture Control Bar con Resumen de Fechas y Botón de Sortear */}
               {(() => {
                 const generatedRounds = roundsSummary?.totalRoundsGenerated || totalRounds
                 const currentStageName = t.currentStage?.name || 'Fase Regular'
@@ -1031,12 +1031,12 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                         <div className="flex items-center gap-2 flex-wrap">
                           <h4 className="text-sm font-bold text-white leading-none">
                             {expectedRounds > 0
-                              ? `${generatedRounds} de ${expectedRounds} Jornadas`
-                              : `${generatedRounds} Jornadas`}
+                              ? `${generatedRounds} de ${expectedRounds} Fechas`
+                              : `${generatedRounds} Fechas`}
                           </h4>
                           {roundsSummary && roundsSummary.activeRound > 0 && (
                             <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#00E599]/15 text-[#00E599] font-bold border border-[#00E599]/25">
-                              Jornada {roundsSummary.activeRound} Activa
+                              Fecha {roundsSummary.activeRound} Activa
                             </span>
                           )}
                         </div>
@@ -1053,15 +1053,15 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                       iconPosition="left"
                       className="text-xs font-bold shadow-md shadow-[#00E599]/20"
                     >
-                      + Sortear Jornada {nextRoundNumber}
+                      + Sortear Fecha {nextRoundNumber}
                     </Button>
                   </div>
                 )
               })()}
 
-              {/* Filtros: Jornadas (Pills) + Equipo */}
+              {/* Filtros: Fechas (Pills apiladas con wrap) + Equipo */}
               <div data-tour="fixture-filters" className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 sm:pb-0 scrollbar-thin">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setSelectedRoundFilter('all')}
@@ -1070,7 +1070,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                       : 'bg-[#0A121D] text-gray-400 hover:text-white border border-[#1C2C3F]'
                       }`}
                   >
-                    Todas ({matches.length})
+                    Todas ({roundNumbers.length})
                   </button>
                   {roundNumbers.map((r) => {
                     const pendingCount = matches.filter(
@@ -1085,14 +1085,14 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                         title={
                           pendingCount > 0
                             ? `${pendingCount} ${pendingCount === 1 ? 'partido pendiente' : 'partidos pendientes'}`
-                            : `Jornada ${r} completada`
+                            : `Fecha ${r} completada`
                         }
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${isActive
+                        className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${isActive
                           ? 'bg-[#00E599] text-black font-bold shadow-md shadow-[#00E599]/20'
                           : 'bg-[#0A121D] text-gray-400 hover:text-white border border-[#1C2C3F]'
                           }`}
                       >
-                        <span>Jornada {r}</span>
+                        <span>Fecha {r}</span>
                         {pendingCount > 0 && (
                           <span
                             className={`inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold leading-none ${isActive
@@ -1110,7 +1110,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
 
                 {/* Filtro por Equipo */}
                 {(t.teams?.length || 0) > 0 && (
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                     <div className="relative">
                       <select
                         value={selectedTeamFilter}
@@ -1148,7 +1148,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                 )}
               </div>
 
-              {/* Lista de Partidos agrupados por Jornada */}
+              {/* Lista de Partidos agrupados por Fecha */}
               <div data-tour="fixture-matches" className="space-y-4">
                 {Object.keys(matchesByRound).length === 0 && (
                   <div className="p-8 rounded-2xl bg-[#0A121D]/80 border border-[#1C2C3F] text-center space-y-2">
@@ -1162,7 +1162,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                           onClick={() => setSelectedRoundFilter('all')}
                           className="px-3 py-1 rounded-lg bg-[#152438] text-[#00E599] text-[11px] font-semibold hover:bg-[#1C304A] transition-colors"
                         >
-                          Ver todas las jornadas
+                          Ver todas las fechas
                         </button>
                       )}
                       {selectedTeamFilter !== 'all' && (
@@ -1182,7 +1182,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                     <div className="flex items-center gap-2 px-1">
                       <span className="w-2 h-2 rounded-full bg-[#00E599]" />
                       <h4 className="text-xs font-extrabold text-white tracking-wider uppercase">
-                        Jornada {roundStr}
+                        Fecha {roundStr}
                       </h4>
                       <span className="text-[10px] text-gray-400">
                         ({roundMatches.length} {roundMatches.length === 1 ? 'partido' : 'partidos'})
@@ -1377,7 +1377,7 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
         pointsPerPenaltyWin={t.pointsPerPenaltyWin}
       />
 
-      {/* Modal para Sortear Siguiente Jornada */}
+      {/* Modal para Sortear Siguiente Fecha */}
       <DrawRoundModal
         isOpen={showDrawRoundModal}
         onClose={() => {

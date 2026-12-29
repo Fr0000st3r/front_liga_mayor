@@ -116,7 +116,7 @@ export function useTournamentDetail(tournamentId?: number, teamIdFilter?: number
       const data = await getRoundsSummaryUseCase.execute(tournamentId, token)
       setRoundsSummary(data)
     } catch {
-      // Ignorar si aún no hay jornadas sorteadas
+      // Ignorar si aún no hay fechas sorteadas
     } finally {
       setIsLoadingRoundsSummary(false)
     }
@@ -152,7 +152,7 @@ export function useTournamentDetail(tournamentId?: number, teamIdFilter?: number
           pastRoundsStrategy
         )
         setTournament(updated)
-        // Si el torneo ya tiene partidos o está en progreso, refrescamos el rol de juegos, la tabla y resumen de jornadas
+        // Si el torneo ya tiene partidos o está en progreso, refrescamos el rol de juegos, la tabla y resumen de fechas
         await Promise.all([fetchMatches(), fetchStandings(), fetchRoundsSummary()])
         return updated
       } catch (err: unknown) {
@@ -169,7 +169,7 @@ export function useTournamentDetail(tournamentId?: number, teamIdFilter?: number
   const drawRound = useCallback(
     async (teamIds: number[], oddTeamId?: number): Promise<DrawRoundResult | null> => {
       if (!token || !tournamentId) {
-        setError('Torneo o sesión inválida para sortear la jornada.')
+        setError('Torneo o sesión inválida para sortear la fecha.')
         return null
       }
 
@@ -181,7 +181,7 @@ export function useTournamentDetail(tournamentId?: number, teamIdFilter?: number
         await Promise.all([fetchDetail(), fetchMatches(), fetchStandings(), fetchRoundsSummary()])
         return result
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Error al sortear la jornada.'
+        const msg = err instanceof Error ? err.message : 'Error al sortear la fecha.'
         setError(msg)
         return null
       } finally {

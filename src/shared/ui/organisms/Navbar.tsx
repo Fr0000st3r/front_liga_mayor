@@ -116,7 +116,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex flex-col justify-center">
             <div className="flex items-center gap-1.5">
               <p className="brand-name">
-                LIGA MAYOR <span className="brand-name-accent">MX</span>
+                <span className="block sm:inline">LIGA</span>{' '}
+                <span className="block sm:inline">MAYOR</span>{' '}
+                <span className="brand-name-accent block sm:inline">MX</span>
               </p>
             </div>
             <p className="brand-tagline">
@@ -126,8 +128,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </Link>
 
-        {/* Selector de Torneos Activos (Action Lime) - Justificado a la izquierda */}
-        <div data-tour="tournament-select" className="inline-flex shrink-0">
+        {/* Selector de Torneos Activos (Action Lime) - Centrado en móvil, izquierda en desktop */}
+        <div data-tour="tournament-select" className="flex-1 md:flex-none flex justify-center md:justify-start shrink-0">
           <TournamentSelect
             tournaments={activeTournaments}
             selectedTournament={selectedTournament}
@@ -149,11 +151,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Espaciador flexible en móvil para empujar usuario a la derecha */}
-        <div className="flex-1 md:hidden" />
-
-        {/* Chip de Usuario con Avatar e Información */}
-        <div data-tour="user-chip" className="inline-flex shrink-0">
+        {/* Chip de Usuario con Avatar e Información (solo desktop/tablet) */}
+        <div data-tour="user-chip" className="hidden md:inline-flex shrink-0">
           <UserChip
             displayName={displayName}
             roleName="Director de Liga"

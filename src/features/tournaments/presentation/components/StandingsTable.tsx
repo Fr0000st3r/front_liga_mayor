@@ -130,33 +130,6 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({
               Top {playoffCount} clasifica a Liguilla
             </div>
           )}
-
-          <div data-tour="standings-view-toggle" className="inline-flex items-center p-0.5 rounded-xl bg-[#0A111A] border border-[#1E2E42]">
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
-                viewMode === 'table'
-                  ? 'bg-[#162536] text-[#00E599] border border-[#00E599]/30'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <TableProperties className="w-3.5 h-3.5" />
-              <span>Tabla</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('chart')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
-                viewMode === 'chart'
-                  ? 'bg-[#162536] text-[#38BDF8] border border-[#38BDF8]/30'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>Evolución</span>
-            </button>
-          </div>
         </div>
       </div>
 
@@ -205,9 +178,6 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({
                   <div className="min-w-0">
                     <p className="text-sm sm:text-base font-extrabold text-white truncate tracking-tight">
                       {leader.teamName}
-                    </p>
-                    <p className="text-[11px] font-mono text-gray-400">
-                      {leader.goalDifference >= 0 ? `+${leader.goalDifference}` : leader.goalDifference} DG · {leader.played} JJ
                     </p>
                   </div>
                 </div>
@@ -267,9 +237,6 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({
                     <p className="text-sm sm:text-base font-extrabold text-white truncate tracking-tight">
                       {topAttack.teamName}
                     </p>
-                    <p className="text-[11px] font-mono text-gray-400">
-                      {topAttack.played > 0 ? (topAttack.goalsFor / topAttack.played).toFixed(1) : '0.0'} goles / partido
-                    </p>
                   </div>
                 </div>
 
@@ -328,9 +295,6 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({
                     <p className="text-sm sm:text-base font-extrabold text-white truncate tracking-tight">
                       {topDefense.teamName}
                     </p>
-                    <p className="text-[11px] font-mono text-gray-400">
-                      {topDefense.played > 0 ? (topDefense.goalsAgainst / topDefense.played).toFixed(1) : '0.0'} en contra / PJ
-                    </p>
                   </div>
                 </div>
 
@@ -350,6 +314,34 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({
 
       {/* Table Container o Gráfica de Evolución */}
       </div>
+      <div className="flex justify-start sm:justify-end">
+        <div data-tour="standings-view-toggle" className="inline-flex items-center p-0.5 rounded-xl bg-[#0A111A] border border-[#1E2E42]">
+          <button
+            type="button"
+            onClick={() => setViewMode('table')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+              viewMode === 'table'
+                ? 'bg-[#162536] text-[#00E599] border border-[#00E599]/30'
+                : 'text-gray-400 hover:text-white'
+            }`}
+          >
+            <TableProperties className="w-3.5 h-3.5" />
+            <span>Tabla</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('chart')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+              viewMode === 'chart'
+                ? 'bg-[#162536] text-[#38BDF8] border border-[#38BDF8]/30'
+                : 'text-gray-400 hover:text-white'
+            }`}
+          >
+            <TrendingUp className="w-3.5 h-3.5" />
+            <span>Evolución</span>
+          </button>
+        </div>
+      </div>
       {viewMode === 'chart' ? (
         <div data-tour="standings-evolution-chart">
           <StandingsEvolutionChart
@@ -367,7 +359,7 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({
             Aún no hay datos para calcular la tabla de posiciones.
           </p>
           <p className="text-[11px] text-gray-400">
-            Registra los marcadores de las jornadas para actualizar automáticamente la tabla.
+            Registra los marcadores de las fechas para actualizar automáticamente la tabla.
           </p>
         </div>
       ) : (
