@@ -80,11 +80,23 @@ export const TeamsCard: React.FC<TeamsCardProps> = ({ leagueId }) => {
       />
 
       {/* Subtle Team Brand Watermark */}
-      <TeamLogo
-        variant="watermark"
-        size="2xl"
-        className="absolute -right-8 -bottom-8 w-56 h-56 opacity-[0.04] pointer-events-none"
-      />
+      {selectedTeam ? (
+        <TeamLogo
+          teamId={selectedTeam.id}
+          name={selectedTeam.name}
+          logoUrl={selectedTeam.logoUrl}
+          logoVariants={selectedTeam.logoVariants}
+          variant="watermark"
+          size="2xl"
+          className="absolute inset-0 m-auto w-[min(78%,28rem)] h-[min(78%,28rem)] max-w-full max-h-full opacity-[0.07] pointer-events-none select-none object-contain"
+        />
+      ) : (
+        <TeamLogo
+          variant="watermark"
+          size="2xl"
+          className="absolute -right-8 -bottom-8 w-56 h-56 opacity-[0.04] pointer-events-none"
+        />
+      )}
 
       {/* Si hay un equipo seleccionado -> Vista de Jugadores */}
       {selectedTeam ? (

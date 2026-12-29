@@ -1214,12 +1214,15 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                 </p>
               ) : (
                 <div className="space-y-2">
-                  <div className="grid grid-cols-12 text-[10px] font-mono uppercase text-gray-500 px-3">
+                  <div className="grid grid-cols-12 items-center text-[10px] font-mono uppercase text-gray-500 px-3">
                     <span className="col-span-1">#</span>
-                    <span className="col-span-6">Equipo</span>
-                    <span className="col-span-1 text-center">PJ</span>
-                    <span className="col-span-2 text-center">DG</span>
-                    <span className="col-span-2 text-right">PTS</span>
+                    <span className="col-span-5">Equipo</span>
+                    <div className="col-span-6 grid grid-cols-4 text-center">
+                      <span>JJ</span>
+                      <span>JG</span>
+                      <span>JP</span>
+                      <span>PTS</span>
+                    </div>
                   </div>
                   {topStandings.map((row, idx) => {
                     const rank = row.position || idx + 1
@@ -1259,7 +1262,7 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                             {rank}
                           </span>
                         </div>
-                        <div className="col-span-6 flex items-center gap-2 min-w-0">
+                        <div className="col-span-5 flex items-center gap-2 min-w-0">
                           <TeamLogo
                             teamId={row.teamId}
                             name={row.teamName}
@@ -1274,15 +1277,12 @@ export const ResumenView: React.FC<ResumenViewProps> = ({
                             {row.teamName}
                           </span>
                         </div>
-                        <span className="col-span-1 text-center text-gray-300 font-mono">
-                          {row.played}
-                        </span>
-                        <span className="col-span-2 text-center text-gray-300 font-mono">
-                          {row.goalDifference > 0 ? `+${row.goalDifference}` : row.goalDifference}
-                        </span>
-                        <span className="col-span-2 text-right font-mono font-bold text-[#c7ff00]">
-                          {row.points}
-                        </span>
+                        <div className="col-span-6 grid grid-cols-4 items-center text-center font-mono">
+                          <span className="text-gray-300">{row.played}</span>
+                          <span className="text-gray-300">{row.won}</span>
+                          <span className="text-gray-300">{row.lost}</span>
+                          <span className="font-bold text-[#c7ff00]">{row.points}</span>
+                        </div>
                       </div>
                     )
                   })}

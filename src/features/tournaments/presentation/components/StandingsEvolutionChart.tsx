@@ -270,15 +270,15 @@ export const StandingsEvolutionChart: React.FC<StandingsEvolutionChartProps> = (
       },
       animations: {
         enabled: true,
-        easing: 'easeinout',
-        speed: 1000,
+        easing: 'linear',
+        speed: 1900,
         animateGradually: {
           enabled: true,
-          delay: 100,
+          delay: 220,
         },
         dynamicAnimation: {
           enabled: true,
-          speed: 350,
+          speed: 500,
         },
       },
     },

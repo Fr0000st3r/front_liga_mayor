@@ -12,6 +12,7 @@ import {
   CreditCard,
   Camera,
   HelpCircle,
+  Pencil,
 } from 'lucide-react'
 import { useOnboarding } from '../../../../shared/onboarding/OnboardingContext'
 import { TEAM_PLAYERS_TOUR } from '../../../../shared/onboarding/teamsTour'
@@ -26,6 +27,33 @@ import { PlayerCredentialModal } from './PlayerCredentialModal'
 interface TeamPlayersViewProps {
   team: Team
   onBack: () => void
+}
+
+const MONTHS_ES = [
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
+]
+
+function formatBirthDate(dateStr?: string | null): string | null {
+  if (!dateStr) return null
+  const match = dateStr.slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!match) return dateStr
+  const [, year, monthStr, dayStr] = match
+  const monthIndex = parseInt(monthStr, 10) - 1
+  const day = parseInt(dayStr, 10)
+  const month = MONTHS_ES[monthIndex]
+  if (!month || isNaN(day)) return dateStr
+  return `${day} de ${month} de ${year}`
 }
 
 export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }) => {
@@ -48,8 +76,11 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
   const [formValidation, setFormValidation] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
 
-  // Completar datos para credencial
+  // Editar / Completar datos del jugador
   const [editingPlayer, setEditingPlayer] = useState<Player | null>(null)
+  const [editName, setEditName] = useState('')
+  const [editLastName, setEditLastName] = useState('')
+  const [editNumber, setEditNumber] = useState('')
   const [editBirthDate, setEditBirthDate] = useState('')
   const [editPhoto, setEditPhoto] = useState<File | null>(null)
 
@@ -61,7 +92,10 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
 
   const handleOpenComplete = (player: Player) => {
     setEditingPlayer(player)
-    setEditBirthDate(player.birthDate || '')
+    setEditName(player.name)
+    setEditLastName(player.lastName)
+    setEditNumber(String(player.number))
+    setEditBirthDate(player.birthDate ? player.birthDate.slice(0, 10) : '')
     setEditPhoto(null)
     clearError()
   }
@@ -104,8 +138,14 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
   const handleSaveComplete = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!editingPlayer) return
+    const trimmedName = editName.trim()
+    const trimmedLastName = editLastName.trim()
+    const num = parseInt(editNumber, 10)
     const photoToUpload = editPhoto ? await compressImage(editPhoto) : undefined
     const updated = await updatePlayer(editingPlayer.id, {
+      name: trimmedName || undefined,
+      lastName: trimmedLastName || undefined,
+      number: isNaN(num) ? undefined : num,
       birthDate: editBirthDate || undefined,
       photo: photoToUpload,
     })
@@ -113,6 +153,7 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
       setEditingPlayer(null)
       setEditPhoto(null)
       setSuccessMsg(`Datos de ${updated.name} ${updated.lastName} actualizados.`)
+      setTimeout(() => setSuccessMsg(null), 3500)
     }
   }
 
@@ -148,18 +189,7 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
   }
 
   return (
-    <div className="space-y-5 animate-fadeIn relative overflow-hidden">
-      {/* Subtle Team Watermark */}
-      <TeamLogo
-        teamId={team.id}
-        name={team.name}
-        logoUrl={team.logoUrl}
-        logoVariants={team.logoVariants}
-        variant="watermark"
-        size="2xl"
-        className="absolute -right-6 -bottom-6 w-52 h-52 opacity-[0.06] pointer-events-none"
-      />
-
+    <div className="space-y-5 animate-fadeIn relative">
       {/* Top Header with Back button and Team Info */}
       <div data-tour="players-header" className="flex items-center justify-between gap-3 pb-4 border-b border-[#1A283A]">
         <div className="flex items-center gap-3">
@@ -172,25 +202,18 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
           </button>
 
-          <div className="flex items-center gap-3">
-            <TeamLogo
-              teamId={team.id}
-              logoUrl={team.logoUrl}
-              logoVariants={team.logoVariants}
-              size="lg"
-              name={team.name}
-            />
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-white tracking-tight">
-                  {team.name}
-                </h2>
-                <span className="px-2 py-0.5 rounded-full bg-[#00E599]/15 border border-[#00E599]/30 text-[10px] font-bold text-[#00E599]">
-                  {players.length} Jugadores
-                </span>
-              </div>
-              <p className="text-[11px] text-gray-400">Plantilla y registro de jugadores</p>
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-gray-300 drop-shadow-[0_2px_12px_rgba(0,229,153,0.18)] leading-tight">
+                {team.name}
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#00E599]/15 border border-[#00E599]/30 text-[10px] font-bold text-[#00E599] uppercase tracking-wider">
+                {players.length} Jugadores
+              </span>
             </div>
+            <p className="text-[11px] uppercase tracking-[0.14em] text-gray-400/90 mt-0.5 font-medium">
+              Plantilla y registro de jugadores
+            </p>
           </div>
         </div>
 
@@ -389,25 +412,27 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
             )}
             {players.map((player) => {
               const isReadyForCredential = Boolean(player.birthDate && player.photoUrl)
+              const formattedBirthDate = formatBirthDate(player.birthDate)
               return (
                 <div
                   key={player.id}
-                  className="py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3 px-2 rounded-xl hover:bg-[#131F2E]/60 transition"
+                  className="py-3.5 first:pt-1.5 last:pb-1.5 flex items-center justify-between gap-3.5 px-3 rounded-xl hover:bg-[#131F2E]/60 transition"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3.5">
                     {/* Dorsal Badge */}
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#16283C] to-[#111D2B] border border-[#23384E] text-[#00E599] font-black text-sm flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#16283C] to-[#111D2B] border border-[#23384E] text-[#00E599] font-black text-base flex items-center justify-center shrink-0">
                       {player.number}
                     </div>
 
                     <div>
-                      <h4 className="text-xs font-bold text-white">
+                      <h4 className="text-sm sm:text-base font-bold text-white leading-snug">
                         {player.name} {player.lastName}
                       </h4>
-                      <p className="text-[10px] text-gray-400">
-                        {team.name} · ID #{player.id}
-                        {player.birthDate ? ` · Nac: ${player.birthDate}` : ''}
-                      </p>
+                      {formattedBirthDate && (
+                        <p className="text-xs text-gray-400 mt-0.5">
+                          {formattedBirthDate}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -435,6 +460,17 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
                       </button>
                     )}
 
+                    <button
+                      type="button"
+                      onClick={() => handleOpenComplete(player)}
+                      title="Editar jugador"
+                      aria-label={`Editar ${player.name} ${player.lastName}`}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#121E2C] hover:bg-[#1A2A3D] border border-[#21354A] text-[11px] font-semibold text-gray-300 hover:text-white transition"
+                    >
+                      <Pencil className="w-3 h-3" />
+                      <span className="hidden sm:inline">Editar</span>
+                    </button>
+
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#00E599]/10 border border-[#00E599]/25 text-[10px] font-semibold text-[#00E599]">
                       <CheckCircle2 className="w-2.5 h-2.5" />
                       Activo
@@ -447,7 +483,7 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
         )}
       </div>
 
-      {/* Modal para completar fecha de nacimiento y foto */}
+      {/* Modal para editar / completar información del jugador */}
       {editingPlayer &&
         createPortal(
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
@@ -458,10 +494,10 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-white">
-                    Completar registro · {editingPlayer.name} {editingPlayer.lastName}
+                    Editar jugador · {editingPlayer.name} {editingPlayer.lastName}
                   </h3>
                   <p className="text-[11px] text-gray-400">
-                    Necesario para generar la credencial física.
+                    Actualiza los datos del jugador o su fotografía para la credencial.
                   </p>
                 </div>
                 <button
@@ -473,6 +509,51 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
                 </button>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div className="sm:col-span-5">
+                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                    Nombre
+                  </label>
+                  <input
+                    type="text"
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    className="w-full rounded-xl bg-[#0B121C] border border-[#1E2E42] px-3 py-2 text-xs text-white focus:outline-none focus:border-[#00E599]"
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                    Apellido
+                  </label>
+                  <input
+                    type="text"
+                    value={editLastName}
+                    onChange={(e) => setEditLastName(e.target.value)}
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    className="w-full rounded-xl bg-[#0B121C] border border-[#1E2E42] px-3 py-2 text-xs text-white focus:outline-none focus:border-[#00E599]"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                    Dorsal
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={3}
+                    value={editNumber}
+                    onChange={(e) => setEditNumber(e.target.value.replace(/\D/g, ''))}
+                    required
+                    className="w-full rounded-xl bg-[#0B121C] border border-[#1E2E42] px-3 py-2 text-xs text-white focus:outline-none focus:border-[#00E599]"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-medium text-gray-300 mb-1">
                   Fecha de nacimiento
@@ -481,20 +562,23 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
                   type="date"
                   value={editBirthDate}
                   onChange={(e) => setEditBirthDate(e.target.value)}
-                  required
                   className="w-full rounded-xl bg-[#0B121C] border border-[#1E2E42] px-3 py-2 text-xs text-white focus:outline-none focus:border-[#00E599]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-gray-300 mb-1">
-                  Fotografía del jugador
+                  Fotografía del jugador{' '}
+                  {editingPlayer.photoUrl && (
+                    <span className="text-[10px] text-gray-400 font-normal">
+                      (opcional, reemplaza la actual)
+                    </span>
+                  )}
                 </label>
                 <input
                   type="file"
                   accept="image/*"
                   onChange={(e) => setEditPhoto(e.target.files?.[0] || null)}
-                  required={!editingPlayer.photoUrl}
                   className="w-full text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#00E599]/15 file:text-[#00E599] hover:file:bg-[#00E599]/25"
                 />
               </div>
@@ -510,7 +594,7 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
                   Cancelar
                 </Button>
                 <Button type="submit" variant="primary" size="sm" isLoading={isUpdating}>
-                  Guardar datos
+                  Guardar cambios
                 </Button>
               </div>
             </form>

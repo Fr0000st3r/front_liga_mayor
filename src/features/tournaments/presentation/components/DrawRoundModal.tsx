@@ -5,6 +5,7 @@ import {
   Users,
   Shuffle,
   AlertCircle,
+  BrainCircuit,
   Zap,
   Repeat,
   ArrowLeft,
@@ -110,6 +111,14 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
     }
     return map
   }, [enrolledTeams])
+
+  const pendingOfficialMatches = useMemo(
+    () =>
+      matches
+        .filter((m) => !m.isFriendly && m.status !== 'finished')
+        .sort((a, b) => a.round - b.round),
+    [matches]
+  )
 
   const pendingStatusByTeam = useMemo(() => {
     const activeCount = enrolledTeams.filter((t) => t.pivot?.isActive !== false).length
@@ -439,6 +448,37 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
           </div>
         )}
 
+        {/* Aviso de partidos oficiales pendientes de registrar */}
+        {pendingOfficialMatches.length > 0 && (
+          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px] space-y-2 animate-fadeIn">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <span className="font-semibold">
+                Tienes {pendingOfficialMatches.length}{' '}
+                {pendingOfficialMatches.length === 1
+                  ? 'partido pendiente'
+                  : 'partidos pendientes'}{' '}
+                de registrar:
+              </span>
+            </div>
+            <ul className="space-y-1 pl-6 max-h-32 overflow-y-auto scrollbar-thin">
+              {pendingOfficialMatches.map((m) => {
+                const localName =
+                  m.localTeam?.name || teamsById.get(m.teamLocalId)?.name || `Equipo #${m.teamLocalId}`
+                const visitorName =
+                  m.visitorTeam?.name || teamsById.get(m.teamVisitorId)?.name || `Equipo #${m.teamVisitorId}`
+                return (
+                  <li key={m.id} className="text-[11px] text-amber-100/90 list-disc">
+                    <span className="font-semibold text-white">{localName}</span> vs{' '}
+                    <span className="font-semibold text-white">{visitorName}</span> - Jornada{' '}
+                    {m.round} - Pendiente de registrar
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        )}
+
         {/* Aviso de amistosos pendientes sin marcador */}
         {pendingFriendlyCount > 0 && (
           <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px] flex items-start gap-2 animate-fadeIn">
@@ -547,8 +587,8 @@ export const DrawRoundModal: React.FC<DrawRoundModalProps> = ({
               {/* Columna derecha: Reglas, jornada doble y resumen */}
               <div className="lg:col-span-5 space-y-4">
                 <div className="p-4 rounded-2xl bg-[#121E2C] border border-[#21354A] text-xs space-y-2 text-gray-300">
-                  <div className="flex items-center gap-2 text-white font-bold">
-                    <Zap className="w-4 h-4 text-[#00E599]" />
+                  <div className="flex items-center gap-2.5 text-white font-bold text-sm sm:text-base">
+                    <BrainCircuit className="w-6 h-6 text-[#00E599] shrink-0" />
                     <span>Emparejamiento Inteligente</span>
                   </div>
                   <p className="text-[11px] text-gray-400 leading-relaxed">

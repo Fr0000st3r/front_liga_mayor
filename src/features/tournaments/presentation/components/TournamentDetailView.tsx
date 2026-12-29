@@ -1043,20 +1043,18 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                       </div>
                     </div>
 
-                    {!matches.some((m) => !m.isFriendly && m.status !== 'finished') && (
-                      <Button
-                        type="button"
-                        variant="primary"
-                        size="sm"
-                        onClick={() => setShowDrawRoundModal(true)}
-                        isLoading={isDrawingRound}
-                        icon={Shuffle}
-                        iconPosition="left"
-                        className="text-xs font-bold shadow-md shadow-[#00E599]/20"
-                      >
-                        + Sortear Jornada {nextRoundNumber}
-                      </Button>
-                    )}
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={() => setShowDrawRoundModal(true)}
+                      isLoading={isDrawingRound}
+                      icon={Shuffle}
+                      iconPosition="left"
+                      className="text-xs font-bold shadow-md shadow-[#00E599]/20"
+                    >
+                      + Sortear Jornada {nextRoundNumber}
+                    </Button>
                   </div>
                 )
               })()}
@@ -1074,19 +1072,40 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                   >
                     Todas ({matches.length})
                   </button>
-                  {roundNumbers.map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setSelectedRoundFilter(r)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${effectiveRoundFilter === r
-                        ? 'bg-[#00E599] text-black font-bold shadow-md shadow-[#00E599]/20'
-                        : 'bg-[#0A121D] text-gray-400 hover:text-white border border-[#1C2C3F]'
-                        }`}
-                    >
-                      Jornada {r}
-                    </button>
-                  ))}
+                  {roundNumbers.map((r) => {
+                    const pendingCount = matches.filter(
+                      (m) => m.round === r && m.status !== 'finished'
+                    ).length
+                    const isActive = effectiveRoundFilter === r
+                    return (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setSelectedRoundFilter(r)}
+                        title={
+                          pendingCount > 0
+                            ? `${pendingCount} ${pendingCount === 1 ? 'partido pendiente' : 'partidos pendientes'}`
+                            : `Jornada ${r} completada`
+                        }
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${isActive
+                          ? 'bg-[#00E599] text-black font-bold shadow-md shadow-[#00E599]/20'
+                          : 'bg-[#0A121D] text-gray-400 hover:text-white border border-[#1C2C3F]'
+                          }`}
+                      >
+                        <span>Jornada {r}</span>
+                        {pendingCount > 0 && (
+                          <span
+                            className={`inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold leading-none ${isActive
+                              ? 'bg-black/20 text-black'
+                              : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                              }`}
+                          >
+                            {pendingCount}
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
                 </div>
 
                 {/* Filtro por Equipo */}
