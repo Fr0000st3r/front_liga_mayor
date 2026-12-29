@@ -14,6 +14,7 @@ import { Button } from '../../../../shared/ui/Button'
 import { TeamLogo } from '../../../../shared/ui/TeamLogo'
 import { useOnboarding } from '../../../../shared/onboarding/OnboardingContext'
 import { FIXTURE_RECORD_SCORE_TOUR } from '../../../../shared/onboarding/fixtureTour'
+import { trackActivity } from '../../../../shared/activity/activityTracker'
 
 interface RecordScoreModalProps {
   isOpen: boolean
@@ -66,7 +67,24 @@ export const RecordScoreModal: React.FC<RecordScoreModalProps> = ({
     }
   }, [match])
 
+  useEffect(() => {
+    if (!isOpen || !match) return
+    trackActivity('score_modal_opened', {
+      section: 'fixture',
+      metadata: { match_id: match.id, round: match.round, tournament_id: match.tournamentId },
+    })
+  }, [isOpen, match?.id])
+
   if (!isOpen || !match) return null
+
+  const handleAbandon = () => {
+    if (isSaving) return
+    trackActivity('score_modal_abandoned', {
+      section: 'fixture',
+      metadata: { match_id: match.id, round: match.round, tournament_id: match.tournamentId },
+    })
+    onClose()
+  }
 
   const localName = match.localTeam?.name || `Equipo Local #${match.teamLocalId}`
   const visitorName = match.visitorTeam?.name || `Equipo Visitante #${match.teamVisitorId}`
@@ -99,7 +117,7 @@ export const RecordScoreModal: React.FC<RecordScoreModalProps> = ({
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
-        onClick={isSaving ? undefined : onClose}
+        onClick={isSaving ? undefined : handleAbandon}
       />
 
       {/* Modal Content */}
@@ -135,7 +153,7 @@ export const RecordScoreModal: React.FC<RecordScoreModalProps> = ({
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleAbandon}
               disabled={isSaving}
               className="w-8 h-8 rounded-xl bg-[#14202D] hover:bg-[#1C2C3E] text-gray-400 hover:text-white flex items-center justify-center transition-colors border border-[#223347]"
             >
@@ -352,7 +370,7 @@ export const RecordScoreModal: React.FC<RecordScoreModalProps> = ({
               type="button"
               variant="secondary"
               size="md"
-              onClick={onClose}
+              onClick={handleAbandon}
               disabled={isSaving}
             >
               Cancelar

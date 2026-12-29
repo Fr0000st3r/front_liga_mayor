@@ -8,6 +8,7 @@ import {
   OnboardingStatus,
   saveUserOnboarding,
 } from './onboardingApi'
+import { trackActivity } from '../activity/activityTracker'
 
 export interface TourStep extends DriveStep {
   keepIfHidden?: boolean
@@ -124,6 +125,12 @@ export const OnboardingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const isReplay = force && hasSeenTour(definition.key, definition.version)
       let cleanupActiveClick: (() => void) | null = null
 
+      trackActivity(isReplay ? 'onboarding_reopened' : 'onboarding_started', {
+        section: definition.key,
+        token,
+        metadata: { version: definition.version, total_steps: steps.length },
+      })
+
       const instance = driver({
         showProgress: true,
         progressText: '{{current}} / {{total}}',
@@ -139,11 +146,19 @@ export const OnboardingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         nextBtnText: 'Siguiente',
         prevBtnText: 'Atrás',
         doneBtnText: 'Finalizar',
-        onHighlighted: (el) => {
+        onHighlighted: (el, _step, opts) => {
           if (cleanupActiveClick) {
             cleanupActiveClick()
             cleanupActiveClick = null
           }
+          trackActivity('onboarding_step_viewed', {
+            section: definition.key,
+            token,
+            metadata: {
+              step_index: (opts?.state?.activeIndex ?? 0) + 1,
+              total_steps: steps.length,
+            },
+          })
           if (el) {
             window.dispatchEvent(new CustomEvent('lm-tour-step-highlighted', { detail: el }))
             if (isReplay) {
@@ -175,6 +190,13 @@ export const OnboardingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
               definition.version,
               opts.reason === 'done' ? 'completed' : 'skipped'
             )
+          }
+          if (opts.reason === 'done') {
+            trackActivity('onboarding_completed', {
+              section: definition.key,
+              token,
+              metadata: { version: definition.version },
+            })
           }
         },
         steps,

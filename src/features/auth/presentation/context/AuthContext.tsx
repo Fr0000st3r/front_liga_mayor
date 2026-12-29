@@ -4,6 +4,7 @@ import { User } from '../../domain/entities/User'
 import { LoginCredentials } from '../../domain/entities/AuthCredentials'
 import { ApiAuthRepository } from '../../infrastructure/repositories/ApiAuthRepository'
 import { LoginUseCase } from '../../application/use-cases/LoginUseCase'
+import { trackActivity } from '../../../../shared/activity/activityTracker'
 
 interface AuthContextType {
   session: AuthSession | null
@@ -41,6 +42,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const newSession = await loginUseCase.execute(credentials)
         setSession(newSession)
+        trackActivity('session_started', {
+          section: 'login',
+          token: newSession.token,
+          leagueId: newSession.user?.league?.id,
+          metadata: { source: 'login' },
+        })
         setIsLoading(false)
         return newSession
       } catch (err: unknown) {
@@ -54,9 +61,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   )
 
   const logout = useCallback(async () => {
+    trackActivity('logout', {
+      section: 'app',
+      token: session?.token,
+      leagueId: session?.user?.league?.id,
+    })
     await authRepository.logout()
     setSession(null)
-  }, [authRepository])
+  }, [authRepository, session?.token, session?.user?.league?.id])
 
   const clearError = useCallback(() => {
     setError(null)

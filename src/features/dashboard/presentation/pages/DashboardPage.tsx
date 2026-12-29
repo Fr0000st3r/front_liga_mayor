@@ -10,6 +10,7 @@ import { TournamentsCard } from '../../../tournaments/presentation/components/To
 import { TeamsCard } from '../../../teams/presentation/components/TeamsCard'
 import { EmptyLeagueSummary } from '../../../leagues/presentation/components/EmptyLeagueSummary'
 import { ResumenView } from '../views/ResumenView'
+import { trackActivity } from '../../../../shared/activity/activityTracker'
 
 export const DashboardPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -60,6 +61,15 @@ export const DashboardPage: React.FC = () => {
     setSearchParams({ view: id })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  // Registrar vista de sección en el tracker de actividad
+  useEffect(() => {
+    trackActivity('page_viewed', {
+      section: activeNav,
+      leagueId: activeLeague?.id,
+      metadata: { view: activeNav },
+    })
+  }, [activeNav, activeLeague?.id])
 
   return (
     <DashboardLayout
