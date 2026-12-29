@@ -7,10 +7,13 @@ import {
   AlertCircle,
   CheckCircle2,
   Loader2,
+  HelpCircle,
 } from 'lucide-react'
 import { TournamentMatch } from '../../domain/entities/Tournament'
 import { Button } from '../../../../shared/ui/Button'
 import { TeamLogo } from '../../../../shared/ui/TeamLogo'
+import { useOnboarding } from '../../../../shared/onboarding/OnboardingContext'
+import { FIXTURE_RECORD_SCORE_TOUR } from '../../../../shared/onboarding/fixtureTour'
 
 interface RecordScoreModalProps {
   isOpen: boolean
@@ -44,6 +47,15 @@ export const RecordScoreModal: React.FC<RecordScoreModalProps> = ({
   const [visitorScore, setVisitorScore] = useState<number>(0)
   const [penaltyWinnerTeamId, setPenaltyWinnerTeamId] = useState<number | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const { isLoaded: isOnboardingLoaded, startTour } = useOnboarding()
+
+  useEffect(() => {
+    if (!isOpen || !match || !isOnboardingLoaded) return
+    const timer = window.setTimeout(() => {
+      startTour(FIXTURE_RECORD_SCORE_TOUR)
+    }, 400)
+    return () => window.clearTimeout(timer)
+  }, [isOpen, match, isOnboardingLoaded, startTour])
 
   useEffect(() => {
     if (match) {
@@ -111,14 +123,25 @@ export const RecordScoreModal: React.FC<RecordScoreModalProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSaving}
-            className="w-8 h-8 rounded-xl bg-[#14202D] hover:bg-[#1C2C3E] text-gray-400 hover:text-white flex items-center justify-center transition-colors border border-[#223347]"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => startTour(FIXTURE_RECORD_SCORE_TOUR, { force: true })}
+              title="Ver guía de Registrar Marcador"
+              aria-label="Ver guía de Registrar Marcador"
+              className="w-8 h-8 rounded-xl bg-[#14202D] hover:bg-[#1C2C3E] text-gray-400 hover:text-[#c7ff00] flex items-center justify-center transition-colors border border-[#223347]"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isSaving}
+              className="w-8 h-8 rounded-xl bg-[#14202D] hover:bg-[#1C2C3E] text-gray-400 hover:text-white flex items-center justify-center transition-colors border border-[#223347]"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Error message */}
@@ -131,7 +154,10 @@ export const RecordScoreModal: React.FC<RecordScoreModalProps> = ({
 
         {/* Scoreboard Input Section */}
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-11 items-center gap-2 p-5 rounded-2xl bg-[#0B121C] border border-[#1A2838]">
+          <div
+            data-tour="record-score-inputs"
+            className="grid grid-cols-11 items-center gap-2 p-5 rounded-2xl bg-[#0B121C] border border-[#1A2838]"
+          >
             {/* Equipo Local */}
             <div className="col-span-5 flex flex-col items-center text-center space-y-3">
               <div
@@ -234,7 +260,10 @@ export const RecordScoreModal: React.FC<RecordScoreModalProps> = ({
 
           {/* Selector de ganador en tanda de penales cuando hay empate y el torneo otorga puntos extra */}
           {isDraw && pointsPerPenaltyWin > 0 && !match.isFriendly && (
-            <div className="p-4 rounded-2xl bg-[#0B121C] border border-amber-500/25 space-y-3">
+            <div
+              data-tour="record-score-penalties"
+              className="p-4 rounded-2xl bg-[#0B121C] border border-amber-500/25 space-y-3"
+            >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-amber-300">
                   Ganador en tanda de penales
@@ -287,7 +316,10 @@ export const RecordScoreModal: React.FC<RecordScoreModalProps> = ({
           )}
 
           {/* Outcome Prediction Badge */}
-          <div className="flex items-center justify-center p-3 rounded-xl bg-[#0D1520] border border-[#192738] text-xs font-semibold text-center">
+          <div
+            data-tour="record-score-outcome"
+            className="flex items-center justify-center p-3 rounded-xl bg-[#0D1520] border border-[#192738] text-xs font-semibold text-center"
+          >
             {isLocalWinner && (
               <span className="text-[#38BDF8] flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -331,6 +363,7 @@ export const RecordScoreModal: React.FC<RecordScoreModalProps> = ({
               size="md"
               disabled={isSaving}
               icon={isSaving ? Loader2 : Save}
+              data-tour="record-score-save"
             >
               {isSaving ? 'Guardando...' : 'Guardar Marcador'}
             </Button>

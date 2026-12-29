@@ -121,27 +121,51 @@ export const OnboardingProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
       if (steps.length === 0) return
 
+      const isReplay = force && hasSeenTour(definition.key, definition.version)
+      let cleanupActiveClick: (() => void) | null = null
+
       const instance = driver({
         showProgress: true,
         progressText: '{{current}} / {{total}}',
         animate: true,
-        allowClose: false,
-        disableActiveInteraction: true,
+        allowClose: isReplay,
+        disableActiveInteraction: !isReplay,
         allowKeyboardControl: true,
         overlayOpacity: 0.68,
         stagePadding: 6,
         stageRadius: 12,
         popoverClass: 'lm-tour-popover',
-        showButtons: ['next', 'previous'],
+        showButtons: isReplay ? ['next', 'previous', 'close'] : ['next', 'previous'],
         nextBtnText: 'Siguiente',
         prevBtnText: 'Atrás',
         doneBtnText: 'Finalizar',
         onHighlighted: (el) => {
+          if (cleanupActiveClick) {
+            cleanupActiveClick()
+            cleanupActiveClick = null
+          }
           if (el) {
             window.dispatchEvent(new CustomEvent('lm-tour-step-highlighted', { detail: el }))
+            if (isReplay) {
+              const handleClick = () => {
+                instance.destroy()
+              }
+              el.addEventListener('click', handleClick, { once: true })
+              cleanupActiveClick = () => el.removeEventListener('click', handleClick)
+            }
+          }
+        },
+        onDeselected: () => {
+          if (cleanupActiveClick) {
+            cleanupActiveClick()
+            cleanupActiveClick = null
           }
         },
         onDestroyed: (_el, _step, opts) => {
+          if (cleanupActiveClick) {
+            cleanupActiveClick()
+            cleanupActiveClick = null
+          }
           isTourActiveRef.current = false
           setIsTourActive(false)
           activeDriverRef.current = null

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { X, Lock, Trophy, Repeat, Zap, AlertCircle, CheckCircle2, Settings2 } from 'lucide-react'
 import { Tournament, UpdateTournamentData } from '../../domain/entities/Tournament'
 import { Button } from '../../../../shared/ui/Button'
@@ -77,7 +78,7 @@ export const EditTournamentRulesModal: React.FC<EditTournamentRulesModalProps> =
     }
   }
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
       <div className="w-full max-w-lg rounded-3xl bg-[#0F1722] border border-[#1E2E42] shadow-2xl overflow-hidden">
         {/* Header */}
@@ -273,6 +274,7 @@ export const EditTournamentRulesModal: React.FC<EditTournamentRulesModalProps> =
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

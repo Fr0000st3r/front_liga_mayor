@@ -5,7 +5,6 @@ import {
   Sparkles,
   CheckCircle2,
   X,
-  Loader2,
   AlertCircle,
   Calendar,
   ChevronRight,
@@ -560,9 +559,23 @@ export const TournamentsCard: React.FC<TournamentsCardProps> = ({
           {/* Lista de Torneos o Empty State */}
           <div className="space-y-2.5">
             {isLoading ? (
-              <div className="py-10 text-center space-y-3">
-                <Loader2 className="w-7 h-7 text-[#00E599] animate-spin mx-auto" />
-                <p className="text-xs text-gray-400">Cargando torneos de la liga...</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 py-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="p-4 rounded-2xl bg-[#0B121C]/70 border border-[#162333] space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="h-4 w-1/2 skeleton-shimmer rounded-md" />
+                      <div className="h-5 w-16 skeleton-shimmer rounded-full" />
+                    </div>
+                    <div className="h-3 w-2/3 skeleton-shimmer rounded-md" />
+                    <div className="flex gap-2 pt-1">
+                      <div className="h-6 w-20 skeleton-shimmer rounded-lg" />
+                      <div className="h-6 w-20 skeleton-shimmer rounded-lg" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : tournaments.length === 0 ? (
               <div className="p-8 rounded-2xl bg-[#0B121C]/60 border border-dashed border-[#1E2E42] text-center space-y-3">

@@ -8,7 +8,6 @@ import {
   Sparkles,
   CheckCircle2,
   X,
-  Loader2,
   AlertCircle,
 } from 'lucide-react'
 import { Button } from '../../../../shared/ui/Button'
@@ -237,9 +236,19 @@ export const MyLeaguesCard: React.FC = () => {
       {isOpen && (
         <div className="mt-5 pt-4 border-t border-[#1A283A] divide-y divide-[#162333] animate-fadeIn">
           {isLoading ? (
-            <div className="py-12 text-center space-y-3">
-              <Loader2 className="w-8 h-8 text-[#00E599] animate-spin mx-auto" />
-              <p className="text-xs text-gray-400">Cargando tus ligas desde el servidor...</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 py-2">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="p-4 rounded-2xl bg-[#0B121C]/70 border border-[#162333] flex items-center gap-3"
+                >
+                  <div className="w-12 h-12 rounded-2xl skeleton-shimmer shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-2/3 skeleton-shimmer rounded-md" />
+                    <div className="h-3 w-1/2 skeleton-shimmer rounded-md" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : leagues.length === 0 ? (
             <div className="py-10 text-center space-y-3">

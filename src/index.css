@@ -1060,3 +1060,98 @@ select option {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   ✨ Top Clasificación — Podium Sheen (on load + every 15s)
+   ========================================================================== */
+@keyframes podiumSheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  1.5% {
+    opacity: 1;
+  }
+  7.5% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 1;
+  }
+  8.5%,
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.podium-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.podium-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--podium-sheen-color, rgba(255, 255, 255, 0.2)),
+    transparent
+  );
+  pointer-events: none;
+  transform: translateX(-140%) skewX(-22deg);
+  animation: podiumSheen 15s ease-in-out infinite;
+  animation-delay: var(--podium-sheen-delay, 0s);
+}
+
+.podium-shine-1 {
+  --podium-sheen-color: rgba(251, 191, 36, 0.28);
+  --podium-sheen-delay: 0s;
+}
+
+.podium-shine-2 {
+  --podium-sheen-color: rgba(226, 232, 240, 0.24);
+  --podium-sheen-delay: 0.15s;
+}
+
+.podium-shine-3 {
+  --podium-sheen-color: rgba(251, 146, 60, 0.24);
+  --podium-sheen-delay: 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .podium-shine::after {
+    animation: none;
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   💀 Skeleton Loading Shimmer
+   ========================================================================== */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #111c2b 25%,
+    #1a2b40 50%,
+    #111c2b 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+  }
+}

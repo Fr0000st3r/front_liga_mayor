@@ -9,7 +9,6 @@ import {
   AlertCircle,
   Shirt,
   UserCheck,
-  Loader2,
   CreditCard,
   Camera,
   HelpCircle,
@@ -344,9 +343,19 @@ export const TeamPlayersView: React.FC<TeamPlayersViewProps> = ({ team, onBack }
       {/* Players List / Empty State */}
       <div className="space-y-2.5">
         {isLoading ? (
-          <div className="p-8 rounded-2xl bg-[#0B121C]/60 border border-[#162333] flex flex-col items-center justify-center space-y-3">
-            <Loader2 className="w-7 h-7 text-[#00E599] animate-spin" />
-            <p className="text-xs text-gray-400">Cargando plantilla de jugadores...</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="p-4 rounded-2xl bg-[#0B121C]/60 border border-[#162333] flex items-center gap-3"
+              >
+                <div className="w-12 h-12 rounded-full skeleton-shimmer shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3.5 w-3/4 skeleton-shimmer rounded-md" />
+                  <div className="h-2.5 w-1/2 skeleton-shimmer rounded-md" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : players.length === 0 ? (
           <div className="p-8 rounded-2xl bg-[#0B121C]/60 border border-dashed border-[#1E2E42] text-center space-y-3">

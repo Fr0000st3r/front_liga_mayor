@@ -22,7 +22,7 @@ export const RESUMEN_NEW_TOUR: TourDefinition = {
       popover: {
         title: 'Crea tu primer torneo',
         description:
-          'Como aún no tienes un torneo activo, este es tu punto de partida. Elige el nombre, el formato (Todos contra Todos o Relámpago), si habrá liguilla y listo.',
+          'Como aún no tienes un torneo activo, este es tu punto de partida. Elige el nombre, el formato (Todos contra Todos o Relámpago), si habrá liguilla y listo. Puedes repetir esta guía cuando quieras presionando el botón de repetir onboarding (?).',
         side: 'top',
         align: 'center',
       },
@@ -92,7 +92,7 @@ export const RESUMEN_DATA_TOUR: TourDefinition = {
       popover: {
         title: 'Evolución de posiciones',
         description:
-          'Observa cómo ha subido o bajado cada equipo jornada tras jornada. Haz clic en cualquier club debajo de la gráfica para seguir su camino.',
+          'Observa cómo ha subido o bajado cada equipo jornada tras jornada. Haz clic en cualquier club debajo de la gráfica para seguir su camino. Puedes repetir esta guía cuando quieras presionando el botón de repetir onboarding (?).',
         side: 'top',
         align: 'start',
       },

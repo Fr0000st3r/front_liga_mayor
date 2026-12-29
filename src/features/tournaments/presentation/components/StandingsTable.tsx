@@ -4,7 +4,6 @@ import {
   Shield,
   Award,
   Flame,
-  Loader2,
   Sparkles,
   TableProperties,
   TrendingUp,
@@ -75,9 +74,23 @@ export const StandingsTable: React.FC<StandingsTableProps> = ({
 
   if (isLoading && !standings) {
     return (
-      <div className="p-12 text-center space-y-3 rounded-2xl bg-[#0F1722] border border-[#1E2E42]">
-        <Loader2 className="w-7 h-7 text-[#00E599] animate-spin mx-auto" />
-        <p className="text-xs text-gray-400">Cargando tabla de posiciones oficial...</p>
+      <div className="p-5 space-y-3 rounded-2xl bg-[#0F1722] border border-[#1E2E42]">
+        <div className="flex items-center justify-between pb-2 border-b border-[#1A283A]">
+          <div className="h-3 w-36 skeleton-shimmer rounded-md" />
+          <div className="h-3 w-20 skeleton-shimmer rounded-md" />
+        </div>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="grid grid-cols-12 items-center gap-3 py-2">
+            <div className="col-span-1 h-5 w-5 skeleton-shimmer rounded-md" />
+            <div className="col-span-5 flex items-center gap-2.5">
+              <div className="h-7 w-7 skeleton-shimmer rounded-full shrink-0" />
+              <div className="h-3.5 w-2/3 skeleton-shimmer rounded-md" />
+            </div>
+            <div className="col-span-2 h-3 skeleton-shimmer rounded-md" />
+            <div className="col-span-2 h-3 skeleton-shimmer rounded-md" />
+            <div className="col-span-2 h-4 w-8 ml-auto skeleton-shimmer rounded-md" />
+          </div>
+        ))}
       </div>
     )
   }

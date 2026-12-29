@@ -5,7 +5,6 @@ import {
   Sparkles,
   CheckCircle2,
   X,
-  Loader2,
   AlertCircle,
   Shield,
   ChevronRight,
@@ -237,9 +236,19 @@ export const TeamsCard: React.FC<TeamsCardProps> = ({ leagueId }) => {
           {/* Teams List / Empty State */}
           <div className="space-y-2.5">
             {isLoading ? (
-              <div className="py-10 text-center space-y-3">
-                <Loader2 className="w-7 h-7 text-[#38BDF8] animate-spin mx-auto" />
-                <p className="text-xs text-gray-400">Cargando equipos de la liga...</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 py-2">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="p-4 rounded-2xl bg-[#0B121C]/70 border border-[#162333] flex items-center gap-3"
+                  >
+                    <div className="w-11 h-11 rounded-xl skeleton-shimmer shrink-0" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3.5 w-3/4 skeleton-shimmer rounded-md" />
+                      <div className="h-2.5 w-1/2 skeleton-shimmer rounded-md" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : teams.length === 0 ? (
               <div className="p-8 rounded-2xl bg-[#0B121C]/60 border border-dashed border-[#1E2E42] text-center space-y-3">

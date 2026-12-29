@@ -129,3 +129,53 @@ export const FIXTURE_DRAW_PREVIEW_TOUR: TourDefinition = {
     },
   ],
 }
+
+/**
+ * Tour 4 de Rol de Juegos: modal para registrar marcador final.
+ */
+export const FIXTURE_RECORD_SCORE_TOUR: TourDefinition = {
+  key: 'fixture_record_score',
+  version: 1,
+  getSteps: () => [
+    {
+      element: '[data-tour="record-score-inputs"]',
+      popover: {
+        title: 'Ingresa el marcador final',
+        description:
+          'Escribe los goles del equipo local y del visitante. Solo acepta números de hasta 2 dígitos.',
+        side: 'bottom',
+        align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="record-score-penalties"]',
+      popover: {
+        title: 'Desempate en penales',
+        description:
+          'Cuando el partido termina en empate y tu torneo otorga puntos extra, aquí eliges al ganador de la tanda de penales.',
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="record-score-outcome"]',
+      popover: {
+        title: 'Resumen de puntos',
+        description:
+          'Antes de guardar, aquí confirmas quién gana o si hay empate y cuántos puntos se sumarán a la tabla general.',
+        side: 'top',
+        align: 'center',
+      },
+    },
+    {
+      element: '[data-tour="record-score-save"]',
+      popover: {
+        title: 'Guarda el resultado',
+        description:
+          'Al guardar, el partido queda como finalizado y la tabla general se actualiza automáticamente.',
+        side: 'top',
+        align: 'end',
+      },
+    },
+  ],
+}

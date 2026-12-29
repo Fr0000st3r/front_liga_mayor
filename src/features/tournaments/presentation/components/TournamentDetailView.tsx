@@ -8,7 +8,6 @@ import {
   Calendar,
   Layers,
   Users,
-  Loader2,
   AlertCircle,
   X,
   Repeat,
@@ -298,28 +297,14 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
               <h2 className="text-base font-bold text-white tracking-tight">
                 {t.name}
               </h2>
-              {t.category && (
-                <span className="px-2 py-0.5 rounded-full bg-[#182838] border border-[#23384E] text-[10px] font-bold text-[#00E599]">
-                  {t.category.name}
-                </span>
-              )}
             </div>
             <p className="text-[11px] text-gray-400">
-              {t.league?.name || 'Torneo de Liga'} · ID #{t.id}
+              {t.league?.name || 'Torneo de Liga'}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          {t.currentStage && (
-            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-[#38BDF8]/15 border border-[#38BDF8]/30 text-[11px] font-bold text-[#38BDF8]">
-              {t.currentStage.name}
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00E599]/15 border border-[#00E599]/30 text-[11px] font-bold text-[#00E599]">
-            <CheckCircle2 className="w-3 h-3" />
-            {t.status === 'draft' ? 'Borrador' : t.status === 'in_progress' ? 'En Curso' : t.status || 'Activo'}
-          </span>
           {(activeTab === 'fixture' || activeTab === 'standings') && (
             <button
               type="button"
@@ -419,9 +404,14 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
       {activeTab === 'details' && (
         <>
           {isLoading ? (
-            <div className="py-8 text-center space-y-2">
-              <Loader2 className="w-6 h-6 text-[#00E599] animate-spin mx-auto" />
-              <p className="text-xs text-gray-400">Actualizando información del torneo...</p>
+            <div className="space-y-4 py-2">
+              <div className="h-5 w-48 skeleton-shimmer rounded-md" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="h-24 skeleton-shimmer rounded-2xl" />
+                <div className="h-24 skeleton-shimmer rounded-2xl" />
+                <div className="h-24 skeleton-shimmer rounded-2xl" />
+              </div>
+              <div className="h-32 skeleton-shimmer rounded-2xl" />
             </div>
           ) : (
             <div className="space-y-4">
@@ -577,9 +567,16 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                     </div>
 
                     {isLoadingLeagueTeams ? (
-                      <div className="py-6 text-center space-y-2">
-                        <Loader2 className="w-5 h-5 text-[#00E599] animate-spin mx-auto" />
-                        <p className="text-xs text-gray-400">Cargando clubes disponibles...</p>
+                      <div className="space-y-2 py-2">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                          <div
+                            key={i}
+                            className="p-3 rounded-xl bg-[#0B121C]/60 border border-[#162333] flex items-center gap-3"
+                          >
+                            <div className="w-8 h-8 rounded-full skeleton-shimmer shrink-0" />
+                            <div className="h-3.5 w-2/3 skeleton-shimmer rounded-md" />
+                          </div>
+                        ))}
                       </div>
                     ) : availableTeams.length === 0 ? (
                       <div className="p-4 rounded-xl bg-[#0B121C] border border-[#1E2E42] text-center space-y-2">
@@ -956,9 +953,23 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
           )}
 
           {isLoadingMatches ? (
-            <div className="py-10 text-center space-y-2">
-              <Loader2 className="w-7 h-7 text-[#38BDF8] animate-spin mx-auto" />
-              <p className="text-xs text-gray-400">Cargando partidos del torneo...</p>
+            <div className="space-y-3 py-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="p-4 rounded-2xl bg-[#0F1722] border border-[#1E2E42] flex items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="w-8 h-8 rounded-full skeleton-shimmer shrink-0" />
+                    <div className="h-3.5 w-1/2 skeleton-shimmer rounded-md" />
+                  </div>
+                  <div className="h-6 w-14 skeleton-shimmer rounded-lg shrink-0" />
+                  <div className="flex items-center justify-end gap-3 flex-1">
+                    <div className="h-3.5 w-1/2 skeleton-shimmer rounded-md" />
+                    <div className="w-8 h-8 rounded-full skeleton-shimmer shrink-0" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : matches.length === 0 ? (
             /* Empty State para Sortear Jornada 1 */
@@ -1005,23 +1016,23 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
               {/* Fixture Control Bar con Resumen de Jornadas y Botón de Sortear */}
               {(() => {
                 const generatedRounds = roundsSummary?.totalRoundsGenerated || totalRounds
-                const remainingRounds = Math.max(0, expectedRounds - generatedRounds)
+                const currentStageName = t.currentStage?.name || 'Fase Regular'
                 return (
                   <div
                     data-tour="fixture-control-bar"
                     className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#121E2C] border border-[#1E2E42]"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="px-2.5 h-9 min-w-[2.25rem] rounded-xl bg-[#00E599]/20 border border-[#00E599]/30 text-[#00E599] flex items-center justify-center font-bold text-xs shrink-0 font-mono">
-                        {expectedRounds > 0 ? `${generatedRounds}/${expectedRounds}` : generatedRounds}
-                      </div>
-                      <div>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-1 h-8 rounded-full bg-[#00E599] shrink-0" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 leading-none mb-1">
+                          {currentStageName}
+                        </p>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="text-xs font-bold text-white">
+                          <h4 className="text-sm font-bold text-white leading-none">
                             {expectedRounds > 0
                               ? `${generatedRounds} de ${expectedRounds} Jornadas`
-                              : `${generatedRounds} Jornadas`}{' '}
-                            · {matches.length} Partidos
+                              : `${generatedRounds} Jornadas`}
                           </h4>
                           {roundsSummary && roundsSummary.activeRound > 0 && (
                             <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#00E599]/15 text-[#00E599] font-bold border border-[#00E599]/25">
@@ -1029,17 +1040,6 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                             </span>
                           )}
                         </div>
-                        <p className="text-[10px] text-gray-400 mt-0.5">
-                          Fase Regular ·{' '}
-                          {roundsSummary
-                            ? `${roundsSummary.closedRounds} jornadas finalizadas, ${roundsSummary.pendingRounds} pendientes`
-                            : `${finishedMatches.length} de ${matches.length} partidos finalizados`}
-                          {expectedRounds > 0 && remainingRounds > 0 && (
-                            <span className="text-[#38BDF8] font-medium">
-                              {' '}· {remainingRounds} {remainingRounds === 1 ? 'jornada por sortear' : 'jornadas por sortear'}
-                            </span>
-                          )}
-                        </p>
                       </div>
                     </div>
 
@@ -1201,8 +1201,8 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                               variant="watermark"
                               size="2xl"
                               className={`absolute -left-4 top-1/2 -translate-y-1/2 w-36 h-36 sm:w-44 sm:h-44 group-hover:scale-105 transition-all duration-300 ${isFinished && (match.visitorScore ?? 0) > (match.localScore ?? 0)
-                                  ? 'grayscale opacity-[0.14] group-hover:opacity-[0.22]'
-                                  : 'opacity-[0.26] group-hover:opacity-[0.38]'
+                                ? 'grayscale opacity-[0.14] group-hover:opacity-[0.22]'
+                                : 'opacity-[0.26] group-hover:opacity-[0.38]'
                                 }`}
                             />
                             <TeamLogo
@@ -1213,8 +1213,8 @@ export const TournamentDetailView: React.FC<TournamentDetailViewProps> = ({
                               variant="watermark"
                               size="2xl"
                               className={`absolute -right-4 top-1/2 -translate-y-1/2 w-36 h-36 sm:w-44 sm:h-44 group-hover:scale-105 transition-all duration-300 ${isFinished && (match.localScore ?? 0) > (match.visitorScore ?? 0)
-                                  ? 'grayscale opacity-[0.14] group-hover:opacity-[0.22]'
-                                  : 'opacity-[0.26] group-hover:opacity-[0.38]'
+                                ? 'grayscale opacity-[0.14] group-hover:opacity-[0.22]'
+                                : 'opacity-[0.26] group-hover:opacity-[0.38]'
                                 }`}
                             />
 

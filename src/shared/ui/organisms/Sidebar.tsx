@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { SidebarNavItem } from '../molecules/SidebarNavItem'
+import { BetaBadgeEasterEgg } from '../molecules/BetaBadgeEasterEgg'
 
 export type SidebarNavItemDef = {
   id: string
@@ -151,22 +152,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           })}
         </nav>
 
-        {/* Distintivo sutil de Beta Cerrada */}
-        <div className="pt-3 mt-auto border-t border-[#162232]/80 flex justify-center">
-          <div className="relative group inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0F1722]/90 border border-[#21354A] hover:border-[#38BDF8]/50 transition-colors cursor-default select-none">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-pulse shrink-0" />
-            {!isCollapsed && (
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-gray-300 group-hover:text-[#38BDF8] transition-colors">
-                Beta
-              </span>
-            )}
-
-            {/* Tooltip al hacer hover */}
-            <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 rounded-lg bg-[#0B121C] border border-[#21354A] shadow-xl whitespace-nowrap text-[11px] font-medium text-gray-200 z-50">
-              Estás probando una beta cerrada
-            </div>
-          </div>
-        </div>
+        <BetaBadgeEasterEgg isCollapsed={isCollapsed} />
       </aside>
     </>
   )
