@@ -20,7 +20,6 @@ import { Team } from '../../../teams/domain/entities/Team'
 import { Player } from '../../domain/entities/Player'
 import { Button } from '../../../../shared/ui/Button'
 import { Input } from '../../../../shared/ui/Input'
-import { TeamLogo } from '../../../../shared/ui/TeamLogo'
 import { usePlayers } from '../../application/hooks/usePlayers'
 import { PlayerCredentialModal } from './PlayerCredentialModal'
 

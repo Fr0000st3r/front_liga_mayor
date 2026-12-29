@@ -6,7 +6,6 @@ import {
   Shuffle,
   AlertCircle,
   BrainCircuit,
-  Zap,
   Repeat,
   ArrowLeft,
   CheckCircle2,
