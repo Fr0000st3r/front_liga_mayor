@@ -45,7 +45,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         trackActivity('session_started', {
           section: 'login',
           token: newSession.token,
-          leagueId: newSession.user?.league?.id,
           metadata: { source: 'login' },
         })
         setIsLoading(false)
@@ -64,11 +63,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     trackActivity('logout', {
       section: 'app',
       token: session?.token,
-      leagueId: session?.user?.league?.id,
     })
     await authRepository.logout()
     setSession(null)
-  }, [authRepository, session?.token, session?.user?.league?.id])
+  }, [authRepository, session?.token])
 
   const clearError = useCallback(() => {
     setError(null)

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import { Activity, AlertTriangle, CheckCircle2, Clock, RefreshCw, ShieldAlert, User } from 'lucide-react'
-import { ENV } from '../../../shared/config/env'
-import { useAuth } from '../../auth/presentation/context/AuthContext'
+import { ENV } from '../../../../shared/config/env'
+import { useAuth } from '../../../auth/presentation/context/AuthContext'
 
 interface AdminUserSummary {
   id: number
